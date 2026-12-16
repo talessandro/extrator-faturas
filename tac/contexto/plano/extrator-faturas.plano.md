@@ -1,0 +1,37 @@
+# Plano de fases — Extrator de faturas
+
+**Base:** regras v1 · refin-tech de 2026-12-16
+
+## TL;DR
+
+**Fase atual: 0 (esqueleto e CI) entregue localmente, aguardando decisão; próxima decisão: abrir o PR/confirmar e seguir para a fase 1.**
+
+**Onde estamos:**
+- Regras, refin-tech e plano escritos (2026-12-16).
+- Fase 0 entregue na branch `fase-0-esqueleto` (2026-12-16); repo ainda sem remote.
+
+**O que vem depois:**
+- Fase 1 entrega o núcleo de extração; seguir só se os testes com dublê cobrirem RN-01 a RN-11.
+- A preparação da conta AWS (fase 2b) vem antes da infra e só começa depois do eval (fase 2).
+
+## Fases
+
+| Fase | Entrega | CU/RN cobertos | Pronto quando | Ponto de decisão | Status |
+|---|---|---|---|---|---|
+| 0 | Esqueleto FastAPI + Pydantic com `pyproject.toml` e `uv`, `GET /health`, ruff, mypy, pytest e CI (lint, tipos, testes, busca de segredos, actions por SHA) | RN-20 | `/health` responde 200; ruff, mypy e pytest passam local e no CI; PR rodando o CI | seguir / voltar / parar | em andamento (local ok; CI aguarda remote) |
+| 1 | Núcleo de extração: `POST /extract` recebe PDF, extrai texto (pypdf + OCR local para escaneado), chama provedor por `LLM_PROVIDER` (Claude/DeepSeek atrás de `Protocol`), valida por regra e chama o reserva só na falha; JSON com campos, status, modelo, custo e latência; testes com dublê e faturas sintéticas | CU-01 a CU-04; RN-01 a RN-11 | Pipeline funciona em teste com dublê para os dois provedores e as duas validações (ok e falha explícita); nenhum segredo em arquivo | seguir / voltar / parar | pendente |
+| 2 | Eval: 20 faturas sintéticas com gabarito (15 texto, 5 escaneadas), script que compara modelos e gera tabela de acerto por campo/fatura, custo e latência; escolha do par principal/reserva pela medição | CU-05; RN-12 a RN-15; fecha PA-02 | Eval roda e imprime tabela; par principal/reserva documentado nas regras/refin-tech | seguir / voltar / parar | pendente (PA-02) |
+| 2b | Preparação da conta AWS pessoal: guia passo a passo (conta, MFA no root, usuário admin, região, Budgets de US$ 10/mês) e criação da conta pelo Thiago | RN-17, RN-19; fecha PA-01 | Conta criada, MFA ativo, Budgets com alertas em 80% e 100%, ID da conta anotado fora do repo | seguir / voltar / parar | pendente (PA-01) |
+| 3 | Infra Pulumi (estado em S3 próprio), Lambda em imagem de contêiner com FastAPI/Mangum e Function URL, S3 de PDFs, DynamoDB de resultados, SSM SecureString para chaves, Budgets em código; bootstrap único documentado (OIDC + role de deploy); GitHub Actions com preview no PR e deploy no merge na `main` | CU-06; RN-16 a RN-19 | PR mostra preview da infra; merge faz deploy; `POST /extract` funciona pela Function URL com chave vinda do SSM; plano e custo aprovados antes do apply | seguir / voltar / parar | pendente (depende de 2b) |
+| 4 | Observabilidade e custo: logs estruturados por documento, métricas de custo e latência por provedor, alarme de gasto; documento do que mudaria em produção real | RN-07, RN-17 | Log estruturado por extração e alarme disparando em teste; documento de produção real escrito | seguir / voltar / parar | pendente |
+
+## Critério de abandono
+
+Se uma fase falhar duas vezes seguidas num ponto que não é do domínio (ex.: OCR instável na Lambda), voltar à fase anterior, remover o que causou dano (ex.: a Function URL) e registrar a decisão no refin-tech. Se o custo do eval passar de US$ 10 ou o exercício deixar de contribuir para o objetivo de aprender Python/FastAPI, parar e reavaliar o escopo.
+
+## Registro de execução
+
+| Data | Fase | O que foi feito | Evidência | Decisão |
+|---|---|---|---|---|
+| 2026-12-16 | — | Regras v1, refin-tech e plano inicial aprovados | `tac/contexto/` | — |
+| 2026-12-16 | 0 | Esqueleto FastAPI + Pydantic (`GET /health`), `pyproject.toml` com uv/ruff/mypy/pytest, `uv.lock`, teste de contrato | `uv run pytest -q` → 1 passed; `ruff check .` → All checks passed; `ruff format --check .` → 12 files already formatted; `mypy .` → Success: no issues found in 3 source files | pendente: decidir abrir PR e seguir para fase 1 |
