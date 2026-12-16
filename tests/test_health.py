@@ -1,6 +1,6 @@
 from fastapi.testclient import TestClient
 
-from extrator_faturas.main import app
+from extrator_faturas.api.app import app
 
 
 def test_health_responde_200_com_status_ok() -> None:

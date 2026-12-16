@@ -89,7 +89,26 @@ extrator-faturas/
 | DT-08 | AWS Budgets de US$ 10/mês com alertas em 80% e 100% | outro limite | limite definido no brainstorm |
 | DT-09 | Conta AWS pessoal criada antes da fase 3, com passo a passo documentado | deixar para a fase 3 | PA-01 fechado pelo usuário |
 | DT-10 | Repositório público | privado | decisão do usuário; portfólio |
+| DT-12 | Padrões em camadas (seção 9): `dominio/`, `servicos/`, `provedores/`, `repositorio/`, `api/`, `config.py` | vertical slices; tudo num módulo | separa regra de HTTP e de SDK; segue o método que o Thiago conhece, escrito do zero |
 | DT-11 | CI em `.github/workflows/ci.yml`: jobs `testes` (uv sync --frozen + pytest), `lint` (ruff check, ruff format --check, mypy) e `segredos` (gitleaks no histórico do PR); actions fixadas por SHA; `permissions: contents: read` | mais jobs ou serviços externos | RN-20; mínimo e suficiente para revisar PR |
+
+## 9. Padrões de código
+
+Estrutura em camadas, escrita do zero (nenhum trecho de código da Lemon):
+
+| Camada | Pasta | Responsabilidade | Não pode |
+|---|---|---|---|
+| Domínio | `dominio/` | Modelos Pydantic (`Fatura`, `ResultadoExtracao`, `ErroValidacao`), status e erros | Importar FastAPI, SDK ou I/O |
+| Serviços | `servicos/` | Casos de uso e regras: `validacao.py` (RN-04/RN-05), `extracao_texto.py` (RN-08), `pipeline.py` (RN-03/RN-06) | Conhecer HTTP |
+| Provedores | `provedores/` | `Protocol` `Provedor` (contrato) + adaptadores `claude.py` e `deepseek.py` + fábrica por `LLM_PROVIDER` | Conhecer domínio de fatura além do contrato |
+| Repositório | `repositorio/` | Contrato `ResultadoRepositorio` + `EmMemoria` (v1); DynamoDB na fase 3 | Vazar detalhe de banco para serviços |
+| API | `api/` | Rotas FastAPI, schemas de entrada/saída e injeção de dependências | Conter regra de negócio |
+| Config | `config.py` | `Settings` (Pydantic BaseSettings) com `LLM_PROVIDER`, modelos e chaves | Guardar segredo em arquivo |
+
+- Contrato antes do consumidor: dependências externas (provedor de modelo, OCR, repositório) entram por `Protocol`; testes usam dublês.
+- Dependência aponta para dentro: `api/` → `servicos/` → `dominio/`; nada de `dominio/` importar `api/` ou SDK.
+- Um erro de validação é dado (`ErroValidacao`), não exceção; exceção só para falha de configuração ou de infraestrutura.
+- Dinheiro sempre em `Decimal`, soma em centavos; datas em `date`.
 
 ## 8. Verificar
 
