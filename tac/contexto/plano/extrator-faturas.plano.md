@@ -4,11 +4,11 @@
 
 ## TL;DR
 
-**Fase atual: 0 (esqueleto e CI) entregue localmente, aguardando decisão; próxima decisão: abrir o PR/confirmar e seguir para a fase 1.**
+**Fase atual: fase 0 concluída e mergeada (PR #1); próxima fase executável é a 1 (núcleo de extração), com decisão de seguir.**
 
 **Onde estamos:**
 - Regras, refin-tech e plano escritos (2026-12-16).
-- Fase 0 entregue na branch `fase-0-esqueleto` (2026-12-16); repo ainda sem remote.
+- Fase 0 mergeada na `main` via PR #1 (2026-12-16).
 
 **O que vem depois:**
 - Fase 1 entrega o núcleo de extração; seguir só se os testes com dublê cobrirem RN-01 a RN-11.
@@ -18,7 +18,7 @@
 
 | Fase | Entrega | CU/RN cobertos | Pronto quando | Ponto de decisão | Status |
 |---|---|---|---|---|---|
-| 0 | Esqueleto FastAPI + Pydantic com `pyproject.toml` e `uv`, `GET /health`, ruff, mypy, pytest e CI (lint, tipos, testes, busca de segredos, actions por SHA) | RN-20 | `/health` responde 200; ruff, mypy e pytest passam local e no CI; PR rodando o CI | seguir / voltar / parar | em andamento (local ok; CI aguarda remote) |
+| 0 | Esqueleto FastAPI + Pydantic com `pyproject.toml` e `uv`, `GET /health`, ruff, mypy, pytest e CI (lint, tipos, testes, busca de segredos, actions por SHA) | RN-20 | `/health` responde 200; ruff, mypy e pytest passam local e no CI; PR rodando o CI | seguir / voltar / parar | feito |
 | 1 | Núcleo de extração: `POST /extract` recebe PDF, extrai texto (pypdf + OCR local para escaneado), chama provedor por `LLM_PROVIDER` (Claude/DeepSeek atrás de `Protocol`), valida por regra e chama o reserva só na falha; JSON com campos, status, modelo, custo e latência; testes com dublê e faturas sintéticas | CU-01 a CU-04; RN-01 a RN-11 | Pipeline funciona em teste com dublê para os dois provedores e as duas validações (ok e falha explícita); nenhum segredo em arquivo | seguir / voltar / parar | pendente |
 | 2 | Eval: 20 faturas sintéticas com gabarito (15 texto, 5 escaneadas), script que compara modelos e gera tabela de acerto por campo/fatura, custo e latência; escolha do par principal/reserva pela medição | CU-05; RN-12 a RN-15; fecha PA-02 | Eval roda e imprime tabela; par principal/reserva documentado nas regras/refin-tech | seguir / voltar / parar | pendente (PA-02) |
 | 2b | Preparação da conta AWS pessoal: guia passo a passo (conta, MFA no root, usuário admin, região, Budgets de US$ 10/mês) e criação da conta pelo Thiago | RN-17, RN-19; fecha PA-01 | Conta criada, MFA ativo, Budgets com alertas em 80% e 100%, ID da conta anotado fora do repo | seguir / voltar / parar | pendente (PA-01) |
@@ -34,4 +34,4 @@ Se uma fase falhar duas vezes seguidas num ponto que não é do domínio (ex.: O
 | Data | Fase | O que foi feito | Evidência | Decisão |
 |---|---|---|---|---|
 | 2026-12-16 | — | Regras v1, refin-tech e plano inicial aprovados | `tac/contexto/` | — |
-| 2026-12-16 | 0 | Esqueleto FastAPI + Pydantic (`GET /health`), `pyproject.toml` com uv/ruff/mypy/pytest, `uv.lock`, teste de contrato | `uv run pytest -q` → 1 passed; `ruff check .` → All checks passed; `ruff format --check .` → 12 files already formatted; `mypy .` → Success: no issues found in 3 source files | pendente: decidir abrir PR e seguir para fase 1 |
+| 2026-12-16 | 0 | Esqueleto FastAPI + Pydantic (`GET /health`), `pyproject.toml` com uv/ruff/mypy/pytest, `uv.lock`, teste de contrato | `uv run pytest -q` → 1 passed; `ruff check .` → All checks passed; `ruff format --check .` → 12 files already formatted; `mypy .` → Success: no issues found in 3 source files | PR #1 mergeado (8f40630); CI verde nos 3 checks |
