@@ -21,13 +21,27 @@ class Provedor(Protocol):
 class RespostaInvalida(Exception):
     """O modelo respondeu algo que não é um JSON de campos."""
 
+    def __init__(
+        self,
+        mensagem: str,
+        modelo: str | None = None,
+        custo_usd: Decimal = Decimal("0"),
+        latencia_ms: int = 0,
+    ) -> None:
+        super().__init__(mensagem)
+        self.modelo = modelo
+        self.custo_usd = custo_usd
+        self.latencia_ms = latencia_ms
+
 
 def campos_do_json(conteudo: str) -> dict[str, Any]:
     """Extrai o objeto JSON da resposta, tolerando bloco de código markdown."""
     texto = conteudo.strip()
     if texto.startswith("```"):
-        texto = texto.strip("`")
-        texto = texto.split("\n", 1)[1] if "\n" in texto else texto
+        ini = texto.find("\n")
+        fim = texto.rfind("```")
+        if ini != -1 and fim > ini:
+            texto = texto[ini + 1 : fim].strip()
     try:
         dados = json.loads(texto)
     except json.JSONDecodeError as exc:

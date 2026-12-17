@@ -3,7 +3,7 @@ from decimal import Decimal
 import pytest
 
 from extrator_faturas.dominio.modelos import Status
-from extrator_faturas.provedores.protocol import RespostaInvalida, campos_do_json
+from extrator_faturas.provedores.protocol import RespostaInvalida, RespostaProvedor, campos_do_json
 from extrator_faturas.servicos.pipeline import executar
 from tests.dubles import CAMPOS_VALIDOS, OcrFake, ProvedorFake, ProvedorRespostaInvalida
 from tests.faturas import gerar_pdf_texto
@@ -45,7 +45,7 @@ def test_reserva_invalido_gera_falha_explicita() -> None:
 
     assert resultado.status == Status.FALHOU
     assert resultado.campos is None
-    assert [e.campo for e in resultado.erros] == ["cnpj_emissor"]
+    assert [e.campo for e in resultado.erros] == ["cnpj_emissor", "cnpj_emissor"]
     assert resultado.modelo_usado == "reserva"
 
 
@@ -68,7 +68,7 @@ def test_ambos_resposta_invalida_gera_falha_explicita() -> None:
     )
 
     assert resultado.status == Status.FALHOU
-    assert [e.campo for e in resultado.erros] == ["resposta"]
+    assert [e.campo for e in resultado.erros] == ["resposta", "resposta"]
 
 
 def test_campos_do_json_aceita_bloco_markdown() -> None:
@@ -78,3 +78,18 @@ def test_campos_do_json_aceita_bloco_markdown() -> None:
 def test_campos_do_json_rejeita_texto_solto() -> None:
     with pytest.raises(RespostaInvalida):
         campos_do_json("nao e json")
+
+
+def test_resposta_invalida_preserva_custo_latencia_e_modelo() -> None:
+    class InvalidoComDados:
+        def extrair(self, texto_fatura: str) -> RespostaProvedor:
+            raise RespostaInvalida(
+                "nao json", modelo="modelo-x", custo_usd=Decimal("0.25"), latencia_ms=333
+            )
+
+    resultado = executar(gerar_pdf_texto(), InvalidoComDados(), InvalidoComDados(), OcrFake())
+
+    assert resultado.status == Status.FALHOU
+    assert resultado.modelo_usado == "modelo-x"
+    assert resultado.custo_usd == Decimal("0.50")
+    assert resultado.latencia_ms == 666

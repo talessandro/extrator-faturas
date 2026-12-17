@@ -6,7 +6,12 @@ from decimal import Decimal
 from typing import Any
 
 from extrator_faturas.config import ConfiguracaoInvalida
-from extrator_faturas.provedores.protocol import PROMPT_EXTRACAO, RespostaProvedor, campos_do_json
+from extrator_faturas.provedores.protocol import (
+    PROMPT_EXTRACAO,
+    RespostaInvalida,
+    RespostaProvedor,
+    campos_do_json,
+)
 
 
 class ProvedorClaude:
@@ -28,7 +33,12 @@ class ProvedorClaude:
         )
         latencia = int((time.perf_counter() - inicio) * 1000)
         conteudo = "".join(getattr(b, "text", "") for b in resposta.content)
-        campos: dict[str, Any] = campos_do_json(conteudo)
+        try:
+            campos: dict[str, Any] = campos_do_json(conteudo)
+        except RespostaInvalida as exc:
+            raise RespostaInvalida(
+                str(exc), modelo=self._modelo, custo_usd=Decimal("0"), latencia_ms=latencia
+            ) from exc
         # Custo real dos tokens entra na fase 2 (PA-02).
         return RespostaProvedor(
             campos=campos,

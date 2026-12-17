@@ -19,7 +19,13 @@ def _validar_provedor(
     try:
         resposta = provedor.extrair(texto)
     except RespostaInvalida as exc:
-        return None, [ErroValidacao(campo="resposta", mensagem=str(exc))], None, Decimal("0"), 0
+        return (
+            None,
+            [ErroValidacao(campo="resposta", mensagem=str(exc))],
+            exc.modelo,
+            exc.custo_usd,
+            exc.latencia_ms,
+        )
     campos, erros = validar(resposta.campos)
     return campos, erros, resposta.modelo, resposta.custo_usd, resposta.latencia_ms
 
@@ -38,10 +44,13 @@ def executar(
     modelo_usado: str | None = None
 
     for provedor in (principal, reserva):
-        campos, erros, modelo, custo_etapa, latencia_etapa = _validar_provedor(provedor, texto)
+        campos, erros_etapa, modelo, custo_etapa, latencia_etapa = _validar_provedor(
+            provedor, texto
+        )
         custo += custo_etapa
         latencia += latencia_etapa
-        modelo_usado = modelo
+        modelo_usado = modelo if modelo is not None else modelo_usado
+        erros.extend(erros_etapa)
         if campos is not None:
             return ResultadoExtracao(
                 campos=campos,
