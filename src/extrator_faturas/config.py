@@ -1,5 +1,6 @@
 """Configuração da aplicação (variáveis de ambiente)."""
 
+import os
 from functools import lru_cache
 from typing import Literal
 
@@ -46,3 +47,15 @@ def obter_settings() -> Settings:
 
 def limpar_cache_settings() -> None:
     obter_settings.cache_clear()
+
+
+CHAVES_ENV = {"claude": "ANTHROPIC_API_KEY", "deepseek": "DEEPSEEK_API_KEY"}
+
+
+def obter_chave(provedor: str) -> str:
+    """Lê a chave do provedor só do ambiente; nunca de arquivo (RN-11)."""
+    nome = CHAVES_ENV.get(provedor)
+    chave = os.environ.get(nome) if nome else None
+    if not chave:
+        raise ConfiguracaoInvalida(f"{nome or provedor} ausente")
+    return chave
