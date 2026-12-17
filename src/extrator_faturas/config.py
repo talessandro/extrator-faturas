@@ -19,7 +19,7 @@ class ConfiguracaoInvalida(Exception):
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=None, extra="ignore")
 
-    llm_provider: Literal["claude", "deepseek"] = "deepseek"
+    llm_provider: Literal["claude", "deepseek"]
     llm_primary_model: str | None = None
     llm_fallback_model: str | None = None
 
@@ -37,9 +37,11 @@ class Settings(BaseSettings):
 @lru_cache
 def obter_settings() -> Settings:
     try:
-        return Settings()
+        # llm_provider é obrigatório e vem do ambiente (LLM_PROVIDER), não do construtor.
+        return Settings()  # type: ignore[call-arg]
     except ValidationError as exc:
-        raise ConfiguracaoInvalida(f"configuração inválida: {exc}") from exc
+        campos = ", ".join(str(erro["loc"][0]) for erro in exc.errors() if erro.get("loc"))
+        raise ConfiguracaoInvalida(f"configuração inválida: {campos or 'ambiente'}") from exc
 
 
 def limpar_cache_settings() -> None:

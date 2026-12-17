@@ -1,13 +1,17 @@
 """Adaptador do provedor DeepSeek (API compatível com OpenAI)."""
 
-import json
 import os
 import time
 from decimal import Decimal
 from typing import Any
 
 from extrator_faturas.config import ConfiguracaoInvalida
-from extrator_faturas.provedores.protocol import PROMPT_EXTRACAO, RespostaProvedor
+from extrator_faturas.provedores.protocol import (
+    PROMPT_EXTRACAO,
+    RespostaInvalida,
+    RespostaProvedor,
+    campos_do_json,
+)
 
 
 class ProvedorDeepSeek:
@@ -28,7 +32,12 @@ class ProvedorDeepSeek:
         )
         latencia = int((time.perf_counter() - inicio) * 1000)
         conteudo = resposta.choices[0].message.content or ""
-        campos: dict[str, Any] = json.loads(conteudo)
+        try:
+            campos: dict[str, Any] = campos_do_json(conteudo)
+        except RespostaInvalida as exc:
+            raise RespostaInvalida(
+                str(exc), modelo=self._modelo, custo_usd=Decimal("0"), latencia_ms=latencia
+            ) from exc
         # Custo real dos tokens entra na fase 2 (PA-02).
         return RespostaProvedor(
             campos=campos,

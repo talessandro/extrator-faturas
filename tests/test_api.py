@@ -92,3 +92,66 @@ def test_provedor_sem_chave_gera_erro_de_configuracao(monkeypatch: pytest.Monkey
     monkeypatch.delenv("DEEPSEEK_API_KEY", raising=False)
     with pytest.raises(ConfiguracaoInvalida):
         criar_provedor("deepseek", "deepseek-chat")
+
+
+def test_llm_provider_ausente_falha_com_erro_de_configuracao(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.delenv("LLM_PROVIDER", raising=False)
+    limpar_cache_settings()
+
+    resultado = enviar_pdf(gerar_pdf_texto())
+
+    assert resultado.status_code == 500
+    assert resultado.json()["detail"] == "configuração inválida: llm_provider"
+
+
+@pytest.mark.parametrize(
+    ("provedor", "padrao_principal", "padrao_reserva"),
+    [
+        ("claude", "claude-haiku-5-5", "claude-sonnet-5-5"),
+        ("deepseek", "deepseek-chat", "deepseek-reasoner"),
+    ],
+)
+def test_flag_cria_par_do_provedor_escolhido(
+    monkeypatch: pytest.MonkeyPatch,
+    provedor: str,
+    padrao_principal: str,
+    padrao_reserva: str,
+) -> None:
+    criados: list[tuple[str, str]] = []
+
+    def criar(nome: str, modelo: str) -> ProvedorFake:
+        criados.append((nome, modelo))
+        return ProvedorFake(modelo)
+
+    monkeypatch.setenv("LLM_PROVIDER", provedor)
+    monkeypatch.delenv("LLM_PRIMARY_MODEL", raising=False)
+    monkeypatch.delenv("LLM_FALLBACK_MODEL", raising=False)
+    monkeypatch.setattr("extrator_faturas.provedores.fabrica.criar_provedor", criar)
+    limpar_cache_settings()
+
+    par = obter_par()
+
+    assert criados == [(provedor, padrao_principal), (provedor, padrao_reserva)]
+    assert len(par) == 2
+
+
+def test_modelos_principal_e_reserva_vem_do_ambiente(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    criados: list[tuple[str, str]] = []
+
+    def criar(nome: str, modelo: str) -> ProvedorFake:
+        criados.append((nome, modelo))
+        return ProvedorFake(modelo)
+
+    monkeypatch.setenv("LLM_PROVIDER", "deepseek")
+    monkeypatch.setenv("LLM_PRIMARY_MODEL", "modelo-barato-x")
+    monkeypatch.setenv("LLM_FALLBACK_MODEL", "modelo-forte-y")
+    monkeypatch.setattr("extrator_faturas.provedores.fabrica.criar_provedor", criar)
+    limpar_cache_settings()
+
+    obter_par()
+
+    assert criados == [("deepseek", "modelo-barato-x"), ("deepseek", "modelo-forte-y")]
