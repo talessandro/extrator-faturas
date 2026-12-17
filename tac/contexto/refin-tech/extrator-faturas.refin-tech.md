@@ -106,7 +106,7 @@ Estrutura em camadas, escrita do zero (nenhum trecho de código da Lemon):
 | Config | `config.py` | `Settings` (Pydantic BaseSettings) com `LLM_PROVIDER`, modelos e chaves | Guardar segredo em arquivo |
 
 - Contrato antes do consumidor: dependências externas (provedor de modelo, OCR, repositório) entram por `Protocol`; testes usam dublês.
-- Dependência aponta para dentro: `api/` → `servicos/` → `dominio/`; nada de `dominio/` importar `api/` ou SDK.
+- Dependência aponta para dentro: `api/` → `servicos/` → `dominio/`; nada de `dominio/` importar `api/` ou SDK. Exceção declarada: `servicos/` pode importar `provedores/protocol.py`, porque o `Protocol` é o contrato de infraestrutura do pipeline.
 - Um erro de validação é dado (`ErroValidacao`), não exceção; exceção só para falha de configuração ou de infraestrutura.
 - Dinheiro sempre em `Decimal`, soma em centavos; datas em `date`.
 

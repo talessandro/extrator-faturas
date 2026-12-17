@@ -64,12 +64,11 @@ def _instalar_modulo(
 
 
 def test_claude_aceita_bloco_markdown(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("ANTHROPIC_API_KEY", "teste")
     _instalar_modulo(
         monkeypatch, "anthropic", "Anthropic", _ClienteClaudeFalso('```json\n{"a": 1}\n```')
     )
 
-    resposta = ProvedorClaude("claude-teste").extrair("texto")
+    resposta = ProvedorClaude("claude-teste", "teste").extrair("texto")
 
     assert resposta.campos == {"a": 1}
     assert resposta.modelo == "claude-teste"
@@ -78,11 +77,10 @@ def test_claude_aceita_bloco_markdown(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_claude_resposta_invalida_levanta_erro_com_metadados(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setenv("ANTHROPIC_API_KEY", "teste")
     _instalar_modulo(monkeypatch, "anthropic", "Anthropic", _ClienteClaudeFalso("nao e json"))
 
     with pytest.raises(RespostaInvalida) as erro:
-        ProvedorClaude("claude-teste").extrair("texto")
+        ProvedorClaude("claude-teste", "teste").extrair("texto")
 
     assert erro.value.modelo == "claude-teste"
     assert erro.value.latencia_ms >= 0
@@ -90,12 +88,11 @@ def test_claude_resposta_invalida_levanta_erro_com_metadados(
 
 
 def test_deepseek_aceita_markdown_sem_linguagem(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("DEEPSEEK_API_KEY", "teste")
     _instalar_modulo(
         monkeypatch, "openai", "OpenAI", _ClienteDeepSeekFalso('```\n{"b": 2}\n```\nnota')
     )
 
-    resposta = ProvedorDeepSeek("deepseek-teste").extrair("texto")
+    resposta = ProvedorDeepSeek("deepseek-teste", "teste").extrair("texto")
 
     assert resposta.campos == {"b": 2}
 
@@ -103,10 +100,9 @@ def test_deepseek_aceita_markdown_sem_linguagem(monkeypatch: pytest.MonkeyPatch)
 def test_deepseek_resposta_invalida_levanta_erro_com_metadados(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setenv("DEEPSEEK_API_KEY", "teste")
     _instalar_modulo(monkeypatch, "openai", "OpenAI", _ClienteDeepSeekFalso(None))
 
     with pytest.raises(RespostaInvalida) as erro:
-        ProvedorDeepSeek("deepseek-teste").extrair("texto")
+        ProvedorDeepSeek("deepseek-teste", "teste").extrair("texto")
 
     assert erro.value.modelo == "deepseek-teste"

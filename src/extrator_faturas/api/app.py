@@ -36,12 +36,12 @@ def health() -> Health:
 
 
 @app.post("/extract", response_model=ResultadoExtracao)
-async def extract(
+def extract(
     arquivo: Annotated[UploadFile, File()],
     par: Annotated[tuple[Provedor, Provedor], Depends(obter_par)],
     ocr: Annotated[MotorOcr, Depends(obter_ocr)],
 ) -> ResultadoExtracao:
-    pdf = await arquivo.read()
+    pdf = arquivo.file.read()
     principal, reserva = par
     try:
         return executar(pdf, principal, reserva, ocr)

@@ -11,13 +11,6 @@ class MotorOcr(Protocol):
     def extrair(self, imagem_png: bytes) -> str: ...
 
 
-class OcrDeTexto:
-    """Dublê de OCR para quando o PDF já tem texto."""
-
-    def extrair(self, imagem_png: bytes) -> str:
-        raise RuntimeError("OCR não deveria ser chamado para PDF com texto")
-
-
 class TesseractOcr:
     """OCR local com tesseract (requer o binário instalado)."""
 
