@@ -3,7 +3,7 @@
 from decimal import Decimal
 from typing import Any
 
-from extrator_faturas.provedores.protocol import RespostaProvedor
+from extrator_faturas.provedores.protocol import RespostaInvalida, RespostaProvedor
 
 CAMPOS_VALIDOS: dict[str, Any] = {
     "emissor": "Energia Sintetica Ltda",
@@ -49,3 +49,10 @@ class OcrFake:
     def extrair(self, imagem_png: bytes) -> str:
         self.chamadas += 1
         return self.texto
+
+
+class ProvedorRespostaInvalida:
+    modelo = "invalido"
+
+    def extrair(self, texto_fatura: str) -> RespostaProvedor:
+        raise RespostaInvalida("resposta do modelo não é JSON")

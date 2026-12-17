@@ -1,5 +1,6 @@
 """Contrato de provedor de modelo."""
 
+import json
 from decimal import Decimal
 from typing import Any, Protocol
 
@@ -15,6 +16,25 @@ class RespostaProvedor(BaseModel):
 
 class Provedor(Protocol):
     def extrair(self, texto_fatura: str) -> RespostaProvedor: ...
+
+
+class RespostaInvalida(Exception):
+    """O modelo respondeu algo que não é um JSON de campos."""
+
+
+def campos_do_json(conteudo: str) -> dict[str, Any]:
+    """Extrai o objeto JSON da resposta, tolerando bloco de código markdown."""
+    texto = conteudo.strip()
+    if texto.startswith("```"):
+        texto = texto.strip("`")
+        texto = texto.split("\n", 1)[1] if "\n" in texto else texto
+    try:
+        dados = json.loads(texto)
+    except json.JSONDecodeError as exc:
+        raise RespostaInvalida("resposta do modelo não é JSON") from exc
+    if not isinstance(dados, dict):
+        raise RespostaInvalida("resposta do modelo não é um objeto JSON")
+    return dados
 
 
 PROMPT_EXTRACAO = (

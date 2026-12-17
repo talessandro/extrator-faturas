@@ -2,10 +2,26 @@
 
 from decimal import Decimal
 
-from extrator_faturas.dominio.modelos import ResultadoExtracao, Status
-from extrator_faturas.provedores.protocol import Provedor
+from extrator_faturas.dominio.modelos import (
+    CamposFatura,
+    ErroValidacao,
+    ResultadoExtracao,
+    Status,
+)
+from extrator_faturas.provedores.protocol import Provedor, RespostaInvalida
 from extrator_faturas.servicos.extracao_texto import MotorOcr, extrair_texto
 from extrator_faturas.servicos.validacao import validar
+
+
+def _validar_provedor(
+    provedor: Provedor, texto: str
+) -> tuple[CamposFatura | None, list[ErroValidacao], str | None, Decimal, int]:
+    try:
+        resposta = provedor.extrair(texto)
+    except RespostaInvalida as exc:
+        return None, [ErroValidacao(campo="resposta", mensagem=str(exc))], None, Decimal("0"), 0
+    campos, erros = validar(resposta.campos)
+    return campos, erros, resposta.modelo, resposta.custo_usd, resposta.latencia_ms
 
 
 def executar(
@@ -18,37 +34,27 @@ def executar(
 
     custo = Decimal("0")
     latencia = 0
+    erros: list[ErroValidacao] = []
+    modelo_usado: str | None = None
 
-    primeira = principal.extrair(texto)
-    custo += primeira.custo_usd
-    latencia += primeira.latencia_ms
-    campos, erros = validar(primeira.campos)
-    if campos is not None:
-        return ResultadoExtracao(
-            campos=campos,
-            status=Status.OK,
-            modelo_usado=primeira.modelo,
-            custo_usd=custo,
-            latencia_ms=latencia,
-        )
-
-    segunda = reserva.extrair(texto)
-    custo += segunda.custo_usd
-    latencia += segunda.latencia_ms
-    campos, erros = validar(segunda.campos)
-    if campos is not None:
-        return ResultadoExtracao(
-            campos=campos,
-            status=Status.OK,
-            modelo_usado=segunda.modelo,
-            custo_usd=custo,
-            latencia_ms=latencia,
-        )
+    for provedor in (principal, reserva):
+        campos, erros, modelo, custo_etapa, latencia_etapa = _validar_provedor(provedor, texto)
+        custo += custo_etapa
+        latencia += latencia_etapa
+        modelo_usado = modelo
+        if campos is not None:
+            return ResultadoExtracao(
+                campos=campos,
+                status=Status.OK,
+                modelo_usado=modelo,
+                custo_usd=custo,
+                latencia_ms=latencia,
+            )
 
     return ResultadoExtracao(
         campos=None,
         status=Status.FALHOU,
-        modelo_usado=segunda.modelo,
+        modelo_usado=modelo_usado,
         custo_usd=custo,
         latencia_ms=latencia,
         erros=erros,
