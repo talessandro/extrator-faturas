@@ -1,5 +1,5 @@
-from extrator_faturas.servicos.extracao_texto import OcrDeTexto, extrair_texto
-from tests.dubles import OcrFake
+from extrator_faturas.servicos.extracao_texto import extrair_texto
+from tests.dubles import OcrDeTexto, OcrFake
 from tests.faturas import gerar_pdf_escaneado, gerar_pdf_texto
 
 

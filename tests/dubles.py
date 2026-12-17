@@ -56,3 +56,10 @@ class ProvedorRespostaInvalida:
 
     def extrair(self, texto_fatura: str) -> RespostaProvedor:
         raise RespostaInvalida("resposta do modelo não é JSON")
+
+
+class OcrDeTexto:
+    """Dublê de OCR para quando o PDF já tem texto."""
+
+    def extrair(self, imagem_png: bytes) -> str:
+        raise RuntimeError("OCR não deveria ser chamado para PDF com texto")

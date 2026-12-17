@@ -3,7 +3,7 @@
 from datetime import date
 from decimal import Decimal
 from enum import StrEnum
-from typing import Any, Literal
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -37,12 +37,6 @@ class ErroValidacao(BaseModel):
     campo: str
     mensagem: str
     etapa: Literal["principal", "reserva"] | None = None
-
-
-class ExtracaoBruta(BaseModel):
-    """Saída crua do modelo, antes da validação."""
-
-    campos: dict[str, Any]
 
 
 class ResultadoExtracao(BaseModel):
