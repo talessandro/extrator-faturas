@@ -86,12 +86,18 @@ def test_obter_par_respeita_flag_do_provedor(monkeypatch: pytest.MonkeyPatch) ->
     assert all(provedor == "claude" for provedor, _ in criados)
 
 
-def test_provedor_sem_chave_gera_erro_de_configuracao(monkeypatch: pytest.MonkeyPatch) -> None:
+@pytest.mark.parametrize(
+    ("provedor", "variavel"),
+    [("claude", "ANTHROPIC_API_KEY"), ("deepseek", "DEEPSEEK_API_KEY")],
+)
+def test_provedor_sem_chave_gera_erro_de_configuracao(
+    monkeypatch: pytest.MonkeyPatch, provedor: str, variavel: str
+) -> None:
     from extrator_faturas.provedores.fabrica import criar_provedor
 
-    monkeypatch.delenv("DEEPSEEK_API_KEY", raising=False)
-    with pytest.raises(ConfiguracaoInvalida):
-        criar_provedor("deepseek", "deepseek-chat")
+    monkeypatch.delenv(variavel, raising=False)
+    with pytest.raises(ConfiguracaoInvalida, match=variavel):
+        criar_provedor(provedor, "modelo")  # type: ignore[arg-type]
 
 
 def test_llm_provider_ausente_falha_com_erro_de_configuracao(
