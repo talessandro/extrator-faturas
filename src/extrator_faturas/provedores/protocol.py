@@ -35,7 +35,10 @@ class RespostaInvalida(Exception):
 
 
 def campos_do_json(conteudo: str) -> dict[str, Any]:
-    """Extrai o objeto JSON da resposta, tolerando bloco de código markdown."""
+    """Extrai o objeto JSON da resposta: aceita markdown, prosa e texto em volta.
+
+    Rejeita resposta sem JSON e JSON que não seja objeto.
+    """
     texto = conteudo.strip()
     if texto.startswith("```"):
         ini = texto.find("\n")
@@ -45,12 +48,11 @@ def campos_do_json(conteudo: str) -> dict[str, Any]:
     try:
         dados = json.loads(texto)
     except json.JSONDecodeError:
-        ini = texto.find("{")
-        fim = texto.rfind("}")
-        if ini == -1 or fim <= ini:
+        posicao = texto.find("{")
+        if posicao == -1:
             raise RespostaInvalida("resposta do modelo não é JSON") from None
         try:
-            dados = json.loads(texto[ini : fim + 1])
+            dados, _ = json.JSONDecoder().raw_decode(texto, posicao)
         except json.JSONDecodeError:
             raise RespostaInvalida("resposta do modelo não é JSON") from None
     if not isinstance(dados, dict):

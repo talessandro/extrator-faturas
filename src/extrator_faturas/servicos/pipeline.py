@@ -1,6 +1,7 @@
 """Pipeline de extração: PDF → texto → principal → validação → reserva (RN-03 a RN-07)."""
 
 from decimal import Decimal
+from typing import Literal
 
 from extrator_faturas.dominio.modelos import (
     CamposFatura,
@@ -43,7 +44,11 @@ def executar(
     erros: list[ErroValidacao] = []
     modelo_usado: str | None = None
 
-    for etapa, provedor in (("principal", principal), ("reserva", reserva)):
+    etapas: tuple[tuple[Literal["principal", "reserva"], Provedor], ...] = (
+        ("principal", principal),
+        ("reserva", reserva),
+    )
+    for etapa, provedor in etapas:
         campos, erros_etapa, modelo, custo_etapa, latencia_etapa = _validar_provedor(
             provedor, texto
         )
