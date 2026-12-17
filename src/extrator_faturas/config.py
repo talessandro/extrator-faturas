@@ -49,13 +49,18 @@ def limpar_cache_settings() -> None:
     obter_settings.cache_clear()
 
 
-CHAVES_ENV = {"claude": "ANTHROPIC_API_KEY", "deepseek": "DEEPSEEK_API_KEY"}
+ProvedorNome = Literal["claude", "deepseek"]
+
+CHAVES_ENV: dict[ProvedorNome, str] = {
+    "claude": "ANTHROPIC_API_KEY",
+    "deepseek": "DEEPSEEK_API_KEY",
+}
 
 
-def obter_chave(provedor: str) -> str:
+def obter_chave(provedor: ProvedorNome) -> str:
     """Lê a chave do provedor só do ambiente; nunca de arquivo (RN-11)."""
-    nome = CHAVES_ENV.get(provedor)
-    chave = os.environ.get(nome) if nome else None
+    nome = CHAVES_ENV[provedor]
+    chave = os.environ.get(nome)
     if not chave:
-        raise ConfiguracaoInvalida(f"{nome or provedor} ausente")
+        raise ConfiguracaoInvalida(f"{nome} ausente")
     return chave
