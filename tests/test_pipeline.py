@@ -46,6 +46,7 @@ def test_reserva_invalido_gera_falha_explicita() -> None:
     assert resultado.status == Status.FALHOU
     assert resultado.campos is None
     assert [e.campo for e in resultado.erros] == ["cnpj_emissor", "cnpj_emissor"]
+    assert [e.etapa for e in resultado.erros] == ["principal", "reserva"]
     assert resultado.modelo_usado == "reserva"
 
 
@@ -75,9 +76,18 @@ def test_campos_do_json_aceita_bloco_markdown() -> None:
     assert campos_do_json('```json\n{"numero_fatura": "NF-1"}\n```') == {"numero_fatura": "NF-1"}
 
 
+def test_campos_do_json_aceita_prosa_antes_do_objeto() -> None:
+    assert campos_do_json('Segue o JSON:\n{"numero_fatura": "NF-1"}') == {"numero_fatura": "NF-1"}
+
+
 def test_campos_do_json_rejeita_texto_solto() -> None:
     with pytest.raises(RespostaInvalida):
         campos_do_json("nao e json")
+
+
+def test_campos_do_json_rejeita_json_que_nao_e_objeto() -> None:
+    with pytest.raises(RespostaInvalida):
+        campos_do_json("[1, 2]")
 
 
 def test_resposta_invalida_preserva_custo_latencia_e_modelo() -> None:

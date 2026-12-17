@@ -43,10 +43,11 @@ def executar(
     erros: list[ErroValidacao] = []
     modelo_usado: str | None = None
 
-    for provedor in (principal, reserva):
+    for etapa, provedor in (("principal", principal), ("reserva", reserva)):
         campos, erros_etapa, modelo, custo_etapa, latencia_etapa = _validar_provedor(
             provedor, texto
         )
+        erros_etapa = [erro.model_copy(update={"etapa": etapa}) for erro in erros_etapa]
         custo += custo_etapa
         latencia += latencia_etapa
         modelo_usado = modelo if modelo is not None else modelo_usado

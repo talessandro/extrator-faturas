@@ -44,8 +44,15 @@ def campos_do_json(conteudo: str) -> dict[str, Any]:
             texto = texto[ini + 1 : fim].strip()
     try:
         dados = json.loads(texto)
-    except json.JSONDecodeError as exc:
-        raise RespostaInvalida("resposta do modelo não é JSON") from exc
+    except json.JSONDecodeError:
+        ini = texto.find("{")
+        fim = texto.rfind("}")
+        if ini == -1 or fim <= ini:
+            raise RespostaInvalida("resposta do modelo não é JSON") from None
+        try:
+            dados = json.loads(texto[ini : fim + 1])
+        except json.JSONDecodeError:
+            raise RespostaInvalida("resposta do modelo não é JSON") from None
     if not isinstance(dados, dict):
         raise RespostaInvalida("resposta do modelo não é um objeto JSON")
     return dados

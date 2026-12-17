@@ -37,6 +37,7 @@ class Settings(BaseSettings):
 @lru_cache
 def obter_settings() -> Settings:
     try:
+        # llm_provider é obrigatório e vem do ambiente (LLM_PROVIDER), não do construtor.
         return Settings()  # type: ignore[call-arg]
     except ValidationError as exc:
         campos = ", ".join(str(erro["loc"][0]) for erro in exc.errors() if erro.get("loc"))

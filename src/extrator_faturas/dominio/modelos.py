@@ -36,6 +36,7 @@ class ErroValidacao(BaseModel):
 
     campo: str
     mensagem: str
+    etapa: str | None = None
 
 
 class ExtracaoBruta(BaseModel):
