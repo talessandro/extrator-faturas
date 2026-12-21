@@ -5,7 +5,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from extrator_faturas.api.app import app, obter_ocr, obter_par
-from extrator_faturas.config import ConfiguracaoInvalida, limpar_cache_settings
+from extrator_faturas.config import ConfiguracaoInvalida, ProvedorNome, limpar_cache_settings
 from tests.dubles import OcrFake, ProvedorFake
 from tests.faturas import gerar_pdf_escaneado, gerar_pdf_texto
 
@@ -91,13 +91,13 @@ def test_obter_par_respeita_flag_do_provedor(monkeypatch: pytest.MonkeyPatch) ->
     [("claude", "ANTHROPIC_API_KEY"), ("deepseek", "DEEPSEEK_API_KEY")],
 )
 def test_provedor_sem_chave_gera_erro_de_configuracao(
-    monkeypatch: pytest.MonkeyPatch, provedor: str, variavel: str
+    monkeypatch: pytest.MonkeyPatch, provedor: ProvedorNome, variavel: str
 ) -> None:
     from extrator_faturas.provedores.fabrica import criar_provedor
 
     monkeypatch.delenv(variavel, raising=False)
     with pytest.raises(ConfiguracaoInvalida, match=variavel):
-        criar_provedor(provedor, "modelo")  # type: ignore[arg-type]
+        criar_provedor(provedor, "modelo")
 
 
 def test_llm_provider_ausente_falha_com_erro_de_configuracao(
