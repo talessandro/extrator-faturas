@@ -106,3 +106,41 @@ def test_deepseek_resposta_invalida_levanta_erro_com_metadados(
         ProvedorDeepSeek("deepseek-teste", "teste").extrair("texto")
 
     assert erro.value.modelo == "deepseek-teste"
+
+
+def test_claude_mapeia_tokens_de_uso(monkeypatch: pytest.MonkeyPatch) -> None:
+    class _Uso:
+        input_tokens = 1_000_000
+        output_tokens = 1_000_000
+
+    class _Resposta(_RespostaClaude):
+        def __init__(self) -> None:
+            super().__init__('{"a": 1}')
+            self.usage = _Uso()
+
+    cliente = _ClienteClaudeFalso('{"a": 1}')
+    cliente.messages.create = lambda **_: _Resposta()
+    _instalar_modulo(monkeypatch, "anthropic", "Anthropic", cliente)
+
+    resposta = ProvedorClaude("claude-haiku-5-5", "teste").extrair("texto")
+
+    assert resposta.custo_usd == Decimal("0.60")
+
+
+def test_deepseek_mapeia_tokens_de_uso(monkeypatch: pytest.MonkeyPatch) -> None:
+    class _Uso:
+        prompt_tokens = 1_000_000
+        completion_tokens = 0
+
+    class _Resposta(_RespostaDeepSeek):
+        def __init__(self) -> None:
+            super().__init__('{"a": 1}')
+            self.usage = _Uso()
+
+    cliente = _ClienteDeepSeekFalso('{"a": 1}')
+    cliente.chat.completions.create = lambda **_: _Resposta()
+    _instalar_modulo(monkeypatch, "openai", "OpenAI", cliente)
+
+    resposta = ProvedorDeepSeek("deepseek-v4-flash", "teste").extrair("texto")
+
+    assert resposta.custo_usd == Decimal("0.14")

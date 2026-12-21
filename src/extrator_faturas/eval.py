@@ -6,6 +6,7 @@ import sys
 from dataclasses import dataclass
 from datetime import datetime
 from decimal import Decimal, InvalidOperation
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
@@ -16,7 +17,7 @@ from extrator_faturas.provedores.protocol import Provedor, RespostaInvalida
 from extrator_faturas.servicos.extracao_texto import MotorOcr, RapidOcr, extrair_texto
 from extrator_faturas.servicos.validacao import validar
 
-PASTA_DATASET = Path("eval/dataset")
+PASTA_DATASET = Path(__file__).resolve().parents[2] / "eval" / "dataset"
 
 
 @dataclass(frozen=True)
@@ -52,9 +53,13 @@ def normalizar(campo: str, valor: Any) -> str:
 
 
 def comparar(campos: CamposFatura, gabarito: dict[str, Any]) -> dict[str, bool]:
-    extraidos = campos.model_dump()
+    return comparar_bruto(campos.model_dump(), gabarito)
+
+
+def comparar_bruto(brutos: dict[str, Any], gabarito: dict[str, Any]) -> dict[str, bool]:
+    """Compara campo a campo; campo ausente conta como errado."""
     return {
-        campo: normalizar(campo, extraidos[campo]) == normalizar(campo, valor)
+        campo: campo in brutos and normalizar(campo, brutos[campo]) == normalizar(campo, valor)
         for campo, valor in gabarito.items()
     }
 
@@ -70,27 +75,29 @@ def avaliar_modelo(
         texto = extrair_texto(pdf, ocr)
         try:
             resposta = provedor.extrair(texto)
-        except RespostaInvalida:
+        except RespostaInvalida as exc:
             resultados.append(
                 ResultadoFatura(
                     arquivo=arquivo,
                     por_campo={campo: False for campo in gabarito[arquivo]},
                     acerto_total=False,
-                    custo_usd=Decimal("0"),
-                    latencia_ms=0,
+                    custo_usd=exc.custo_usd,
+                    latencia_ms=exc.latencia_ms,
                 )
             )
             continue
         campos, _erros = validar(resposta.campos)
         if campos is None:
-            por_campo = {campo: False for campo in gabarito[arquivo]}
+            por_campo = comparar_bruto(resposta.campos, gabarito[arquivo])
+            acerto_total = False
         else:
             por_campo = comparar(campos, gabarito[arquivo])
+            acerto_total = bool(por_campo) and all(por_campo.values())
         resultados.append(
             ResultadoFatura(
                 arquivo=arquivo,
                 por_campo=por_campo,
-                acerto_total=bool(por_campo) and all(por_campo.values()),
+                acerto_total=acerto_total,
                 custo_usd=resposta.custo_usd,
                 latencia_ms=resposta.latencia_ms,
             )
@@ -115,6 +122,11 @@ def formatar_tabela(modelo: str, resultados: list[ResultadoFatura]) -> str:
     for campo in campos:
         certos = sum(r.por_campo.get(campo, False) for r in resultados)
         linhas.append(f"  {campo}: {certos}/{total}")
+    falhas = [r for r in resultados if not r.acerto_total]
+    linhas.append(f"faturas com falha: {len(falhas)}/{total}")
+    for r in falhas:
+        errados = [campo for campo, ok in r.por_campo.items() if not ok]
+        linhas.append(f"  {r.arquivo}: {', '.join(errados) or 'validacao'}")
     return "\n".join(linhas)
 
 
@@ -126,6 +138,11 @@ def carregar_dataset(
     return faturas, gabarito
 
 
+@lru_cache
+def obter_ocr_padrao() -> MotorOcr:
+    return RapidOcr()
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Eval de modelos sobre as faturas sintéticas")
     parser.add_argument("--provider", choices=["claude", "deepseek"], required=True)
@@ -134,7 +151,7 @@ def main(argv: list[str] | None = None) -> int:
 
     faturas, gabarito = carregar_dataset()
     chave = obter_chave(args.provider)
-    ocr: MotorOcr = RapidOcr()
+    ocr: MotorOcr = obter_ocr_padrao()
     for modelo in [m.strip() for m in args.modelos.split(",") if m.strip()]:
         provedor = criar_provedor(args.provider, modelo, chave=chave)
         resultados = avaliar_modelo(provedor, faturas, gabarito, ocr)

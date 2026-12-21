@@ -12,7 +12,7 @@
 |---|---|---|
 | API FastAPI (`POST /extract`, `GET /health`) | local (fase 1) → Lambda Mangum + Function URL (fase 3) | RN-03, RN-07 |
 | Adaptadores de provedor (Claude, DeepSeek) | dentro da API | RN-09, RN-10; `Protocol` único |
-| Extração de texto + OCR local (tesseract) | dentro da API | RN-08 |
+| Extração de texto + OCR local (RapidOCR) | dentro da API | RN-08 |
 | Conjunto de faturas sintéticas + gabarito | repositório (`tests/eval/` ou `eval/dataset/`) | RN-12, RN-13 |
 | Script de eval | local, linha de comando | RN-14, RN-15 |
 | Bucket S3 de PDFs | AWS | RN-16 |
@@ -31,7 +31,7 @@ extrator-faturas/
 │   ├── config.py             # Settings (Pydantic): LLM_PROVIDER, modelos
 │   ├── dominio.py            # Fatura, ResultadoExtracao, Status
 │   ├── validacao.py          # regras RN-04, RN-05
-│   ├── extrair_texto.py      # pypdf + OCR (tesseract) (RN-08)
+│   ├── extrair_texto.py      # pypdf + OCR (RapidOCR) (RN-08)
 │   ├── providers/
 │   │   ├── protocol.py       # Protocol Provedor
 │   │   ├── claude.py

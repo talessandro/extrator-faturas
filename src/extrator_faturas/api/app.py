@@ -1,5 +1,6 @@
 """Rotas HTTP do extrator de faturas."""
 
+from functools import lru_cache
 from typing import Annotated
 
 from fastapi import Depends, FastAPI, File, HTTPException, UploadFile
@@ -26,6 +27,7 @@ def obter_par() -> tuple[Provedor, Provedor]:
         raise HTTPException(status_code=500, detail=str(exc)) from exc
 
 
+@lru_cache
 def obter_ocr() -> MotorOcr:
     return RapidOcr()
 

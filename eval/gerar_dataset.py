@@ -28,27 +28,7 @@ DESCRICOES = [
 ]
 
 
-def _linhas(indice: int) -> list[str]:
-    emissor, cnpj = EMISSORES[indice % len(EMISSORES)]
-    base = date(2026, 1, 1) + timedelta(days=indice * 3)
-    emissao = base + timedelta(days=indice % 5)
-    vencimento = emissao + timedelta(days=10 + (indice % 7))
-    itens = Decimal("100.00") + Decimal(indice * 13) + Decimal("0.45") * (indice % 4)
-    total = itens
-    return [
-        "FATURA SINTETICA",
-        f"Emissor: {emissor}",
-        f"CNPJ: {cnpj}",
-        f"Numero: NF-{indice + 1:04d}",
-        f"Emissao: {emissao.isoformat()}",
-        f"Vencimento: {vencimento.isoformat()}",
-        f"Itens: {DESCRICOES[indice % len(DESCRICOES)]}",
-        f"Valor itens: R$ {itens:,.2f}".replace(",", "X").replace(".", ",").replace("X", "."),
-        f"Valor total: R$ {total:,.2f}".replace(",", "X").replace(".", ",").replace("X", "."),
-    ]
-
-
-def _gabarito(indice: int) -> dict[str, str]:
+def _campos(indice: int) -> dict[str, str]:
     emissor, cnpj = EMISSORES[indice % len(EMISSORES)]
     base = date(2026, 1, 1) + timedelta(days=indice * 3)
     emissao = base + timedelta(days=indice % 5)
@@ -64,6 +44,27 @@ def _gabarito(indice: int) -> dict[str, str]:
         "valor_itens": f"{itens:.2f}",
         "valor_total": f"{itens:.2f}",
     }
+
+
+def _brl(valor: str) -> str:
+    inteiro, centavos = valor.split(".")
+    milhar = f"{int(inteiro):,}".replace(",", ".")
+    return f"R$ {milhar},{centavos}"
+
+
+def _linhas(indice: int) -> list[str]:
+    c = _campos(indice)
+    return [
+        "FATURA SINTETICA",
+        f"Emissor: {c['emissor']}",
+        f"CNPJ: {c['cnpj_emissor']}",
+        f"Numero: {c['numero_fatura']}",
+        f"Emissao: {c['data_emissao']}",
+        f"Vencimento: {c['data_vencimento']}",
+        f"Itens: {c['descricao_itens']}",
+        f"Valor itens: {_brl(c['valor_itens'])}",
+        f"Valor total: {_brl(c['valor_total'])}",
+    ]
 
 
 def _pdf_texto(linhas: list[str]) -> bytes:
@@ -104,7 +105,7 @@ def main() -> None:
         linhas = _linhas(indice)
         conteudo = _pdf_escaneado(linhas) if escaneada else _pdf_texto(linhas)
         (pasta / nome).write_bytes(conteudo)
-        gabarito[nome] = _gabarito(indice)
+        gabarito[nome] = _campos(indice)
     (SAIDA / "gabarito.json").write_text(json.dumps(gabarito, indent=2, ensure_ascii=False) + "\n")
     print(f"{len(gabarito)} faturas geradas em {pasta}")
 
