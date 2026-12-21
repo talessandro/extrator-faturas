@@ -7,7 +7,9 @@ from typing import Literal
 from pydantic import ValidationError
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-MODELOS_PADRAO: dict[str, tuple[str, str]] = {
+ProvedorNome = Literal["claude", "deepseek"]
+
+MODELOS_PADRAO: dict[ProvedorNome, tuple[str, str]] = {
     "claude": ("claude-haiku-5-5", "claude-sonnet-5-5"),
     "deepseek": ("deepseek-chat", "deepseek-reasoner"),
 }
@@ -20,7 +22,7 @@ class ConfiguracaoInvalida(Exception):
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=None, extra="ignore")
 
-    llm_provider: Literal["claude", "deepseek"]
+    llm_provider: ProvedorNome
     llm_primary_model: str | None = None
     llm_fallback_model: str | None = None
 
@@ -49,8 +51,6 @@ def limpar_cache_settings() -> None:
     obter_settings.cache_clear()
 
 
-ProvedorNome = Literal["claude", "deepseek"]
-
 CHAVES_ENV: dict[ProvedorNome, str] = {
     "claude": "ANTHROPIC_API_KEY",
     "deepseek": "DEEPSEEK_API_KEY",
@@ -59,7 +59,9 @@ CHAVES_ENV: dict[ProvedorNome, str] = {
 
 def obter_chave(provedor: ProvedorNome) -> str:
     """Lê a chave do provedor só do ambiente; nunca de arquivo (RN-11)."""
-    nome = CHAVES_ENV[provedor]
+    nome = CHAVES_ENV.get(provedor)
+    if nome is None:
+        raise ConfiguracaoInvalida("provedor desconhecido")
     chave = os.environ.get(nome)
     if not chave:
         raise ConfiguracaoInvalida(f"{nome} ausente")
