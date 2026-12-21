@@ -116,7 +116,7 @@ def test_llm_provider_ausente_falha_com_erro_de_configuracao(
     ("provedor", "padrao_principal", "padrao_reserva"),
     [
         ("claude", "claude-haiku-5-5", "claude-sonnet-5-5"),
-        ("deepseek", "deepseek-chat", "deepseek-reasoner"),
+        ("deepseek", "deepseek-v4-flash", "deepseek-v4-pro"),
     ],
 )
 def test_flag_cria_par_do_provedor_escolhido(
@@ -161,3 +161,16 @@ def test_modelos_principal_e_reserva_vem_do_ambiente(
     obter_par()
 
     assert criados == [("deepseek", "modelo-barato-x"), ("deepseek", "modelo-forte-y")]
+
+
+def test_provedor_desconhecido_gera_erro_de_configuracao() -> None:
+    from typing import cast
+
+    from extrator_faturas.config import ProvedorNome, obter_chave
+    from extrator_faturas.provedores.fabrica import criar_provedor
+
+    desconhecido = cast(ProvedorNome, "outro")
+    with pytest.raises(ConfiguracaoInvalida, match="provedor desconhecido"):
+        criar_provedor(desconhecido, "modelo")
+    with pytest.raises(ConfiguracaoInvalida, match="provedor desconhecido"):
+        obter_chave(desconhecido)

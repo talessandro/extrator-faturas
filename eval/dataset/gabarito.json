@@ -1,0 +1,202 @@
+{
+  "texto-01.pdf": {
+    "emissor": "Agua Clara Saneamento Ltda",
+    "cnpj_emissor": "12.345.678/0001-95",
+    "numero_fatura": "NF-0001",
+    "data_emissao": "2026-01-01",
+    "data_vencimento": "2026-01-11",
+    "descricao_itens": "Consumo de energia — referencia jan",
+    "valor_itens": "100.00",
+    "valor_total": "100.00"
+  },
+  "texto-02.pdf": {
+    "emissor": "Energia Sul Distribuidora SA",
+    "cnpj_emissor": "98.765.432/0001-10",
+    "numero_fatura": "NF-0002",
+    "data_emissao": "2026-01-05",
+    "data_vencimento": "2026-01-16",
+    "descricao_itens": "Servico de agua e esgoto",
+    "valor_itens": "113.45",
+    "valor_total": "113.45"
+  },
+  "texto-03.pdf": {
+    "emissor": "Telecom Norte Fibra Ltda",
+    "cnpj_emissor": "11.222.333/0001-81",
+    "numero_fatura": "NF-0003",
+    "data_emissao": "2026-01-09",
+    "data_vencimento": "2026-01-21",
+    "descricao_itens": "Plano de internet 300 Mbps",
+    "valor_itens": "126.90",
+    "valor_total": "126.90"
+  },
+  "texto-04.pdf": {
+    "emissor": "Gas Central Comercio Ltda",
+    "cnpj_emissor": "44.555.666/0001-72",
+    "numero_fatura": "NF-0004",
+    "data_emissao": "2026-01-13",
+    "data_vencimento": "2026-01-26",
+    "descricao_itens": "Consumo de gas canalizado",
+    "valor_itens": "140.35",
+    "valor_total": "140.35"
+  },
+  "texto-05.pdf": {
+    "emissor": "Internet Rapida Provedor ME",
+    "cnpj_emissor": "77.888.999/0001-63",
+    "numero_fatura": "NF-0005",
+    "data_emissao": "2026-01-17",
+    "data_vencimento": "2026-01-31",
+    "descricao_itens": "Assinatura mensal de telefonia",
+    "valor_itens": "152.00",
+    "valor_total": "152.00"
+  },
+  "texto-06.pdf": {
+    "emissor": "Agua Clara Saneamento Ltda",
+    "cnpj_emissor": "12.345.678/0001-95",
+    "numero_fatura": "NF-0006",
+    "data_emissao": "2026-01-16",
+    "data_vencimento": "2026-01-31",
+    "descricao_itens": "Consumo de energia — referencia jan",
+    "valor_itens": "165.45",
+    "valor_total": "165.45"
+  },
+  "texto-07.pdf": {
+    "emissor": "Energia Sul Distribuidora SA",
+    "cnpj_emissor": "98.765.432/0001-10",
+    "numero_fatura": "NF-0007",
+    "data_emissao": "2026-01-20",
+    "data_vencimento": "2026-02-05",
+    "descricao_itens": "Servico de agua e esgoto",
+    "valor_itens": "178.90",
+    "valor_total": "178.90"
+  },
+  "texto-08.pdf": {
+    "emissor": "Telecom Norte Fibra Ltda",
+    "cnpj_emissor": "11.222.333/0001-81",
+    "numero_fatura": "NF-0008",
+    "data_emissao": "2026-01-24",
+    "data_vencimento": "2026-02-03",
+    "descricao_itens": "Plano de internet 300 Mbps",
+    "valor_itens": "192.35",
+    "valor_total": "192.35"
+  },
+  "texto-09.pdf": {
+    "emissor": "Gas Central Comercio Ltda",
+    "cnpj_emissor": "44.555.666/0001-72",
+    "numero_fatura": "NF-0009",
+    "data_emissao": "2026-01-28",
+    "data_vencimento": "2026-02-08",
+    "descricao_itens": "Consumo de gas canalizado",
+    "valor_itens": "204.00",
+    "valor_total": "204.00"
+  },
+  "texto-10.pdf": {
+    "emissor": "Internet Rapida Provedor ME",
+    "cnpj_emissor": "77.888.999/0001-63",
+    "numero_fatura": "NF-0010",
+    "data_emissao": "2026-02-01",
+    "data_vencimento": "2026-02-13",
+    "descricao_itens": "Assinatura mensal de telefonia",
+    "valor_itens": "217.45",
+    "valor_total": "217.45"
+  },
+  "texto-11.pdf": {
+    "emissor": "Agua Clara Saneamento Ltda",
+    "cnpj_emissor": "12.345.678/0001-95",
+    "numero_fatura": "NF-0011",
+    "data_emissao": "2026-01-31",
+    "data_vencimento": "2026-02-13",
+    "descricao_itens": "Consumo de energia — referencia jan",
+    "valor_itens": "230.90",
+    "valor_total": "230.90"
+  },
+  "texto-12.pdf": {
+    "emissor": "Energia Sul Distribuidora SA",
+    "cnpj_emissor": "98.765.432/0001-10",
+    "numero_fatura": "NF-0012",
+    "data_emissao": "2026-02-04",
+    "data_vencimento": "2026-02-18",
+    "descricao_itens": "Servico de agua e esgoto",
+    "valor_itens": "244.35",
+    "valor_total": "244.35"
+  },
+  "texto-13.pdf": {
+    "emissor": "Telecom Norte Fibra Ltda",
+    "cnpj_emissor": "11.222.333/0001-81",
+    "numero_fatura": "NF-0013",
+    "data_emissao": "2026-02-08",
+    "data_vencimento": "2026-02-23",
+    "descricao_itens": "Plano de internet 300 Mbps",
+    "valor_itens": "256.00",
+    "valor_total": "256.00"
+  },
+  "texto-14.pdf": {
+    "emissor": "Gas Central Comercio Ltda",
+    "cnpj_emissor": "44.555.666/0001-72",
+    "numero_fatura": "NF-0014",
+    "data_emissao": "2026-02-12",
+    "data_vencimento": "2026-02-28",
+    "descricao_itens": "Consumo de gas canalizado",
+    "valor_itens": "269.45",
+    "valor_total": "269.45"
+  },
+  "texto-15.pdf": {
+    "emissor": "Internet Rapida Provedor ME",
+    "cnpj_emissor": "77.888.999/0001-63",
+    "numero_fatura": "NF-0015",
+    "data_emissao": "2026-02-16",
+    "data_vencimento": "2026-02-26",
+    "descricao_itens": "Assinatura mensal de telefonia",
+    "valor_itens": "282.90",
+    "valor_total": "282.90"
+  },
+  "escaneada-16.pdf": {
+    "emissor": "Agua Clara Saneamento Ltda",
+    "cnpj_emissor": "12.345.678/0001-95",
+    "numero_fatura": "NF-0016",
+    "data_emissao": "2026-02-15",
+    "data_vencimento": "2026-02-26",
+    "descricao_itens": "Consumo de energia — referencia jan",
+    "valor_itens": "296.35",
+    "valor_total": "296.35"
+  },
+  "escaneada-17.pdf": {
+    "emissor": "Energia Sul Distribuidora SA",
+    "cnpj_emissor": "98.765.432/0001-10",
+    "numero_fatura": "NF-0017",
+    "data_emissao": "2026-02-19",
+    "data_vencimento": "2026-03-03",
+    "descricao_itens": "Servico de agua e esgoto",
+    "valor_itens": "308.00",
+    "valor_total": "308.00"
+  },
+  "escaneada-18.pdf": {
+    "emissor": "Telecom Norte Fibra Ltda",
+    "cnpj_emissor": "11.222.333/0001-81",
+    "numero_fatura": "NF-0018",
+    "data_emissao": "2026-02-23",
+    "data_vencimento": "2026-03-08",
+    "descricao_itens": "Plano de internet 300 Mbps",
+    "valor_itens": "321.45",
+    "valor_total": "321.45"
+  },
+  "escaneada-19.pdf": {
+    "emissor": "Gas Central Comercio Ltda",
+    "cnpj_emissor": "44.555.666/0001-72",
+    "numero_fatura": "NF-0019",
+    "data_emissao": "2026-02-27",
+    "data_vencimento": "2026-03-13",
+    "descricao_itens": "Consumo de gas canalizado",
+    "valor_itens": "334.90",
+    "valor_total": "334.90"
+  },
+  "escaneada-20.pdf": {
+    "emissor": "Internet Rapida Provedor ME",
+    "cnpj_emissor": "77.888.999/0001-63",
+    "numero_fatura": "NF-0020",
+    "data_emissao": "2026-03-03",
+    "data_vencimento": "2026-03-18",
+    "descricao_itens": "Assinatura mensal de telefonia",
+    "valor_itens": "348.35",
+    "valor_total": "348.35"
+  }
+}

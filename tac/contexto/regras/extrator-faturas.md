@@ -105,5 +105,5 @@ Projeto pessoal para aprender Python/FastAPI na prática, com prova real de uso:
 | ID | Pergunta | Impacto se ficar aberta |
 |---|---|---|
 | PA-01 | Credenciais e conta AWS pessoal ainda não existem; criar antes da fase 3 | Trava a fase 3; o passo a passo da conta é entregue antes dela |
-| PA-02 | Valores exatos de custo por token dos modelos a confirmar na fase 2 | Afeta o cálculo de custo do eval |
+| PA-02 | Fechado em 2026-12-21: preços conferidos nas docs (DT-13) | — |
 | PA-03 | Detalhe da regra de concordância para `descricao_itens` (texto livre, só presença) | Não trava: v1 valida só presença |

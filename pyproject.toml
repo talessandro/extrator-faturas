@@ -12,8 +12,8 @@ dependencies = [
     "pydantic-settings>=2.5",
     "pypdf>=7.4.0",
     "pypdfium2>=5.15.2",
-    "pytesseract>=0.3.13",
     "python-multipart>=0.0.34",
+    "rapidocr-onnxruntime>=1.4.4",
     "uvicorn>=0.34",
 ]
 
@@ -44,7 +44,7 @@ strict = true
 mypy_path = "src"
 packages = ["extrator_faturas"]
 [[tool.mypy.overrides]]
-module = ["pypdf", "pypdfium2", "pytesseract", "reportlab", "reportlab.*", "anthropic", "openai"]
+module = ["pypdf", "pypdfium2", "rapidocr_onnxruntime", "reportlab", "reportlab.*", "anthropic", "openai"]
 ignore_missing_imports = true
 
 [build-system]

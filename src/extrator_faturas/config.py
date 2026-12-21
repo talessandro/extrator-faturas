@@ -1,6 +1,7 @@
 """Configuração da aplicação (variáveis de ambiente)."""
 
 import os
+from decimal import Decimal
 from functools import lru_cache
 from typing import Literal
 
@@ -11,7 +12,7 @@ ProvedorNome = Literal["claude", "deepseek"]
 
 MODELOS_PADRAO: dict[ProvedorNome, tuple[str, str]] = {
     "claude": ("claude-haiku-5-5", "claude-sonnet-5-5"),
-    "deepseek": ("deepseek-chat", "deepseek-reasoner"),
+    "deepseek": ("deepseek-v4-flash", "deepseek-v4-pro"),
 }
 
 
@@ -66,3 +67,24 @@ def obter_chave(provedor: ProvedorNome) -> str:
     if not chave:
         raise ConfiguracaoInvalida(f"{nome} ausente")
     return chave
+
+
+# Preços em USD por milhão de tokens (entrada, saída), conferidos nas docs em 2026-12-21.
+# Haiku 5.5: preço de prompt até 100K tokens; acima disso, 5x.
+PRECOS_POR_MILHAO: dict[str, tuple[Decimal, Decimal]] = {
+    "claude-haiku-5-5": (Decimal("0.10"), Decimal("0.50")),
+    "claude-sonnet-5-5": (Decimal("2.00"), Decimal("10.00")),
+    "deepseek-v4-flash": (Decimal("0.14"), Decimal("0.28")),
+    "deepseek-v4-pro": (Decimal("0.435"), Decimal("0.87")),
+}
+
+
+def calcular_custo(modelo: str, tokens_entrada: int, tokens_saida: int) -> Decimal:
+    """Custo em USD a partir dos tokens; modelo fora da tabela custa zero."""
+    preco = PRECOS_POR_MILHAO.get(modelo)
+    if preco is None:
+        return Decimal("0")
+    entrada, saida = preco
+    milhao = Decimal("1000000")
+    custo = (entrada * tokens_entrada + saida * tokens_saida) / milhao
+    return custo.quantize(Decimal("0.000001"))

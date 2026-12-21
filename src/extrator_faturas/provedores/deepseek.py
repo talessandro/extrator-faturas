@@ -21,4 +21,11 @@ class ProvedorDeepSeek:
         )
         latencia = int((time.perf_counter() - inicio) * 1000)
         conteudo = resposta.choices[0].message.content or ""
-        return montar_resposta(conteudo, self._modelo, latencia)
+        uso = getattr(resposta, "usage", None)
+        return montar_resposta(
+            conteudo,
+            self._modelo,
+            latencia,
+            tokens_entrada=int(getattr(uso, "prompt_tokens", 0) or 0),
+            tokens_saida=int(getattr(uso, "completion_tokens", 0) or 0),
+        )

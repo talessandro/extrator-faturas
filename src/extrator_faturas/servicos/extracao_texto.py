@@ -11,14 +11,19 @@ class MotorOcr(Protocol):
     def extrair(self, imagem_png: bytes) -> str: ...
 
 
-class TesseractOcr:
-    """OCR local com tesseract (requer o binário instalado)."""
+class RapidOcr:
+    """OCR local com RapidOCR (ONNX, instalável via pip; sem binário do sistema)."""
+
+    def __init__(self) -> None:
+        from rapidocr_onnxruntime import RapidOCR
+
+        self._motor = RapidOCR()
 
     def extrair(self, imagem_png: bytes) -> str:
-        import pytesseract
-        from PIL import Image
-
-        return str(pytesseract.image_to_string(Image.open(io.BytesIO(imagem_png)), lang="por"))
+        resultado, _ = self._motor(imagem_png)
+        if not resultado:
+            return ""
+        return "\n".join(texto for _caixa, texto, _confianca in resultado)
 
 
 def extrair_texto(pdf_bytes: bytes, ocr: MotorOcr) -> str:
