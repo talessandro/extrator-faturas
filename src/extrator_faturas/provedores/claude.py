@@ -12,7 +12,7 @@ class ProvedorClaude:
     def __init__(self, modelo: str, chave: str) -> None:
         from anthropic import Anthropic
 
-        self._cliente = Anthropic(api_key=chave)
+        self._cliente = Anthropic(api_key=chave, base_url="https://api.anthropic.com")
         self._modelo = modelo
 
     def extrair(self, texto_fatura: str) -> RespostaProvedor:
@@ -24,4 +24,11 @@ class ProvedorClaude:
         )
         latencia = int((time.perf_counter() - inicio) * 1000)
         conteudo = "".join(getattr(b, "text", "") for b in resposta.content)
-        return montar_resposta(conteudo, self._modelo, latencia)
+        uso = getattr(resposta, "usage", None)
+        return montar_resposta(
+            conteudo,
+            self._modelo,
+            latencia,
+            tokens_entrada=int(getattr(uso, "input_tokens", 0) or 0),
+            tokens_saida=int(getattr(uso, "output_tokens", 0) or 0),
+        )

@@ -1,5 +1,6 @@
 """Rotas HTTP do extrator de faturas."""
 
+from functools import lru_cache
 from typing import Annotated
 
 from fastapi import Depends, FastAPI, File, HTTPException, UploadFile
@@ -9,7 +10,7 @@ from extrator_faturas.config import ConfiguracaoInvalida, obter_settings
 from extrator_faturas.dominio.modelos import ResultadoExtracao
 from extrator_faturas.provedores.fabrica import criar_par
 from extrator_faturas.provedores.protocol import Provedor
-from extrator_faturas.servicos.extracao_texto import MotorOcr, TesseractOcr
+from extrator_faturas.servicos.extracao_texto import MotorOcr, RapidOcr
 from extrator_faturas.servicos.pipeline import executar
 
 app = FastAPI(title="extrator-faturas")
@@ -26,8 +27,9 @@ def obter_par() -> tuple[Provedor, Provedor]:
         raise HTTPException(status_code=500, detail=str(exc)) from exc
 
 
+@lru_cache
 def obter_ocr() -> MotorOcr:
-    return TesseractOcr()
+    return RapidOcr()
 
 
 @app.get("/health")

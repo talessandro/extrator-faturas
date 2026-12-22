@@ -39,7 +39,7 @@ Projeto pessoal para aprender Python/FastAPI na prática, com prova real de uso:
 - **Provedor:** serviço de modelo (Claude ou DeepSeek), escolhido por `LLM_PROVIDER`.
 - **Gabarito:** valores corretos de uma fatura sintética, usados para medir acerto.
 - **Eval:** rodada que compara modelos sobre o mesmo conjunto de faturas com gabarito.
-- **Normalização:** ajuste de formato antes de comparar com o gabarito (trim, caixa, data ISO, valor em centavos).
+- **Normalização:** ajuste de formato antes de comparar com o gabarito (trim, caixa, espaços internos colapsados, data ISO, valor em centavos, CNPJ só com dígitos).
 
 ## Princípios
 
@@ -88,7 +88,7 @@ Projeto pessoal para aprender Python/FastAPI na prática, com prova real de uso:
 ### Eval
 
 - **RN-12** O conjunto fixo de eval tem 20 faturas sintéticas com gabarito: 15 de texto e 5 escaneadas.
-- **RN-13** Um campo conta como certo só se bater exato com o gabarito após normalização (trim, caixa, data ISO, valores em centavos); fatura certa = 8/8.
+- **RN-13** Um campo conta como certo só se bater exato com o gabarito após normalização (trim, caixa, espaços internos, data ISO, valores em centavos, CNPJ só dígitos); fatura certa = 8/8. Falha de validação conta como fatura errada, mas mantém o acerto por campo.
 - **RN-14** O relatório de eval mostra acerto por campo e por fatura, além de custo e latência por modelo.
 - **RN-15** O par principal/reserva é escolhido pela medição do eval.
 
@@ -105,5 +105,5 @@ Projeto pessoal para aprender Python/FastAPI na prática, com prova real de uso:
 | ID | Pergunta | Impacto se ficar aberta |
 |---|---|---|
 | PA-01 | Credenciais e conta AWS pessoal ainda não existem; criar antes da fase 3 | Trava a fase 3; o passo a passo da conta é entregue antes dela |
-| PA-02 | Valores exatos de custo por token dos modelos a confirmar na fase 2 | Afeta o cálculo de custo do eval |
+| PA-02 | Fechado em 2026-12-21: preços conferidos nas docs (DT-13) | — |
 | PA-03 | Detalhe da regra de concordância para `descricao_itens` (texto livre, só presença) | Não trava: v1 valida só presença |

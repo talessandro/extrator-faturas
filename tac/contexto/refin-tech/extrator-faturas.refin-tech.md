@@ -12,7 +12,7 @@
 |---|---|---|
 | API FastAPI (`POST /extract`, `GET /health`) | local (fase 1) → Lambda Mangum + Function URL (fase 3) | RN-03, RN-07 |
 | Adaptadores de provedor (Claude, DeepSeek) | dentro da API | RN-09, RN-10; `Protocol` único |
-| Extração de texto + OCR local (tesseract) | dentro da API | RN-08 |
+| Extração de texto + OCR local (RapidOCR) | dentro da API | RN-08 |
 | Conjunto de faturas sintéticas + gabarito | repositório (`tests/eval/` ou `eval/dataset/`) | RN-12, RN-13 |
 | Script de eval | local, linha de comando | RN-14, RN-15 |
 | Bucket S3 de PDFs | AWS | RN-16 |
@@ -31,7 +31,7 @@ extrator-faturas/
 │   ├── config.py             # Settings (Pydantic): LLM_PROVIDER, modelos
 │   ├── dominio.py            # Fatura, ResultadoExtracao, Status
 │   ├── validacao.py          # regras RN-04, RN-05
-│   ├── extrair_texto.py      # pypdf + OCR (tesseract) (RN-08)
+│   ├── extrair_texto.py      # pypdf + OCR (RapidOCR) (RN-08)
 │   ├── providers/
 │   │   ├── protocol.py       # Protocol Provedor
 │   │   ├── claude.py
@@ -82,13 +82,15 @@ extrator-faturas/
 | DT-01 | Pulumi em Python | Terraform | mesma linguagem do projeto; aprender IaC em Python |
 | DT-02 | Lambda em contêiner (Mangum + Function URL) | Fargate | custo sob demanda e menos infra para operar |
 | DT-03 | FastAPI HTTP desde a fase 1 (`POST /extract`) | CLI primeiro | testável via `/docs` e vira Lambda sem mudança |
-| DT-04 | OCR local com tesseract para faturas escaneadas | modelo com visão; só texto no v1 | custo zero de modelo; mesmo pipeline para ambos |
+| DT-04 | OCR local com RapidOCR (ONNX, instalável via uv) para faturas escaneadas; tesseract descartado por exigir binário do sistema e complicar a Lambda | modelo com visão; só texto no v1; tesseract | custo zero de modelo; mesmo pipeline; roda na Lambda como dependência Python |
 | DT-05 | Falha explícita quando o reserva falha | retentar 1x; resultado parcial | simples, mensurável e seguro |
 | DT-06 | Modelos principal/reserva por variável de ambiente | fixos no código | troca sem mudar código; par escolhido no eval |
 | DT-07 | Acerto = 8/8 após normalização | tolerância numérica | critério objetivo e reproduzível |
 | DT-08 | AWS Budgets de US$ 10/mês com alertas em 80% e 100% | outro limite | limite definido no brainstorm |
 | DT-09 | Conta AWS pessoal criada antes da fase 3, com passo a passo documentado | deixar para a fase 3 | PA-01 fechado pelo usuário |
 | DT-10 | Repositório público | privado | decisão do usuário; portfólio |
+| DT-14 | Par principal/reserva medido no eval de 2026-12-21: Claude principal `claude-haiku-5-5` (18/20, US$ 0.0026, 1234 ms) e reserva `claude-sonnet-5-5` (19/20, US$ 0.0419, 1667 ms); DeepSeek principal `deepseek-v4-flash` (18/20, US$ 0.0017, 1261 ms) e reserva `deepseek-v4-pro` (19/20, US$ 0.0112, 6619 ms); falhas só em `descricao_itens` (ruído do OCR nas escaneadas) | modelo forte como principal | o principal barato acerta quase igual e custa muito menos; o reserva entra só na falha |
+| DT-13 | Tabela de preços por milhão de tokens em `config.py` (`PRECOS_POR_MILHAO`), conferida nas docs em 2026-12-21 (haiku-5-5 acima de 100K tokens: 0,50/2,50; modelo fora da tabela é erro de configuração): haiku-5-5 0.10/0.50, sonnet-5-5 2.00/10.00, deepseek-v4-flash 0.14/0.28, deepseek-v4-pro 0.435/0.87; `deepseek-chat`/`deepseek-reasoner` foram aposentados em 2026-07-24 | custo zero fixo nos adaptadores | RN-07 e RN-14; PA-02 fechado |
 | DT-12 | Padrões em camadas (seção 9): `dominio/`, `servicos/`, `provedores/`, `repositorio/`, `api/`, `config.py` | vertical slices; tudo num módulo | separa regra de HTTP e de SDK; segue o método que o Thiago conhece, escrito do zero |
 | DT-11 | CI em `.github/workflows/ci.yml`: jobs `testes` (uv sync --frozen + pytest), `lint` (ruff check, ruff format --check, mypy) e `segredos` (gitleaks no histórico do PR); actions fixadas por SHA; `permissions: contents: read` | mais jobs ou serviços externos | RN-20; mínimo e suficiente para revisar PR |
 
@@ -112,7 +114,7 @@ Estrutura em camadas, escrita do zero (nenhum trecho de código da Lemon):
 
 ## 8. Verificar
 
-- [ ] Nomes exatos dos modelos por provedor (principal e reserva) e preços por token — confirmar nas docs de cada provedor na fase 2.
-- [ ] Pacote de OCR estável dentro de imagem de contêiner Lambda (tesseract + idioma pt-BR) — validar na fase 3.
+- [x] Nomes exatos dos modelos por provedor e preços por token — conferidos em 2026-12-21 (DT-13).
+- [ ] Pacote de OCR (RapidOCR/onnxruntime) estável dentro de imagem de contêiner Lambda — validar na fase 3.
 - [ ] Limite de payload da Function URL para PDF de fatura (6 MB) — validar na fase 3.
 - [ ] Retenção de PDFs e resultados na AWS — decidir na fase 3.
