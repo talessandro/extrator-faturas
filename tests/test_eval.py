@@ -1,6 +1,8 @@
 from decimal import Decimal
 from typing import Any
 
+import pytest
+
 from extrator_faturas.dominio.modelos import CamposFatura
 from extrator_faturas.eval import (
     avaliar_modelo,
@@ -164,6 +166,9 @@ def test_tabela_lista_faturas_com_falha() -> None:
 def test_calcular_custo_usa_precos_por_milhao() -> None:
     from extrator_faturas.config import calcular_custo
 
-    assert calcular_custo("claude-haiku-5-5", 1_000_000, 1_000_000) == Decimal("0.60")
+    assert calcular_custo("claude-haiku-5-5", 100_000, 100_000) == Decimal("0.06")
+    assert calcular_custo("claude-haiku-5-5", 1_000_000, 1_000_000) == Decimal("3.00")
     assert calcular_custo("deepseek-v4-flash", 1_000_000, 0) == Decimal("0.14")
-    assert calcular_custo("modelo-desconhecido", 1000, 1000) == Decimal("0")
+    assert calcular_custo("claude-haiku-5-5", 200_000, 0) == Decimal("0.10")
+    with pytest.raises(Exception, match="modelo sem preço"):
+        calcular_custo("modelo-desconhecido", 1000, 1000)

@@ -68,10 +68,10 @@ def test_claude_aceita_bloco_markdown(monkeypatch: pytest.MonkeyPatch) -> None:
         monkeypatch, "anthropic", "Anthropic", _ClienteClaudeFalso('```json\n{"a": 1}\n```')
     )
 
-    resposta = ProvedorClaude("claude-teste", "teste").extrair("texto")
+    resposta = ProvedorClaude("claude-haiku-5-5", "teste").extrair("texto")
 
     assert resposta.campos == {"a": 1}
-    assert resposta.modelo == "claude-teste"
+    assert resposta.modelo == "claude-haiku-5-5"
 
 
 def test_claude_resposta_invalida_levanta_erro_com_metadados(
@@ -80,9 +80,9 @@ def test_claude_resposta_invalida_levanta_erro_com_metadados(
     _instalar_modulo(monkeypatch, "anthropic", "Anthropic", _ClienteClaudeFalso("nao e json"))
 
     with pytest.raises(RespostaInvalida) as erro:
-        ProvedorClaude("claude-teste", "teste").extrair("texto")
+        ProvedorClaude("claude-haiku-5-5", "teste").extrair("texto")
 
-    assert erro.value.modelo == "claude-teste"
+    assert erro.value.modelo == "claude-haiku-5-5"
     assert erro.value.latencia_ms >= 0
     assert erro.value.custo_usd == Decimal("0")
 
@@ -92,7 +92,7 @@ def test_deepseek_aceita_markdown_sem_linguagem(monkeypatch: pytest.MonkeyPatch)
         monkeypatch, "openai", "OpenAI", _ClienteDeepSeekFalso('```\n{"b": 2}\n```\nnota')
     )
 
-    resposta = ProvedorDeepSeek("deepseek-teste", "teste").extrair("texto")
+    resposta = ProvedorDeepSeek("deepseek-v4-flash", "teste").extrair("texto")
 
     assert resposta.campos == {"b": 2}
 
@@ -103,15 +103,15 @@ def test_deepseek_resposta_invalida_levanta_erro_com_metadados(
     _instalar_modulo(monkeypatch, "openai", "OpenAI", _ClienteDeepSeekFalso(None))
 
     with pytest.raises(RespostaInvalida) as erro:
-        ProvedorDeepSeek("deepseek-teste", "teste").extrair("texto")
+        ProvedorDeepSeek("deepseek-v4-flash", "teste").extrair("texto")
 
-    assert erro.value.modelo == "deepseek-teste"
+    assert erro.value.modelo == "deepseek-v4-flash"
 
 
 def test_claude_mapeia_tokens_de_uso(monkeypatch: pytest.MonkeyPatch) -> None:
     class _Uso:
-        input_tokens = 1_000_000
-        output_tokens = 1_000_000
+        input_tokens = 100_000
+        output_tokens = 100_000
 
     class _Resposta(_RespostaClaude):
         def __init__(self) -> None:
@@ -124,7 +124,7 @@ def test_claude_mapeia_tokens_de_uso(monkeypatch: pytest.MonkeyPatch) -> None:
 
     resposta = ProvedorClaude("claude-haiku-5-5", "teste").extrair("texto")
 
-    assert resposta.custo_usd == Decimal("0.60")
+    assert resposta.custo_usd == Decimal("0.06")
 
 
 def test_deepseek_mapeia_tokens_de_uso(monkeypatch: pytest.MonkeyPatch) -> None:

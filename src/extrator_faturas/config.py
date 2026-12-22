@@ -70,7 +70,7 @@ def obter_chave(provedor: ProvedorNome) -> str:
 
 
 # Preços em USD por milhão de tokens (entrada, saída), conferidos nas docs em 2026-12-21.
-# Haiku 5.5: preço de prompt até 100K tokens; acima disso, 5x.
+# Haiku 5.5: preço de prompt até 100K tokens; acima disso, 5x (0.50/2.50).
 PRECOS_POR_MILHAO: dict[str, tuple[Decimal, Decimal]] = {
     "claude-haiku-5-5": (Decimal("0.10"), Decimal("0.50")),
     "claude-sonnet-5-5": (Decimal("2.00"), Decimal("10.00")),
@@ -80,11 +80,13 @@ PRECOS_POR_MILHAO: dict[str, tuple[Decimal, Decimal]] = {
 
 
 def calcular_custo(modelo: str, tokens_entrada: int, tokens_saida: int) -> Decimal:
-    """Custo em USD a partir dos tokens; modelo fora da tabela custa zero."""
+    """Custo em USD a partir dos tokens; modelo fora da tabela é erro de configuração."""
     preco = PRECOS_POR_MILHAO.get(modelo)
     if preco is None:
-        return Decimal("0")
+        raise ConfiguracaoInvalida(f"modelo sem preço na tabela: {modelo}")
     entrada, saida = preco
+    if modelo == "claude-haiku-5-5" and tokens_entrada > 100_000:
+        entrada, saida = Decimal("0.50"), Decimal("2.50")
     milhao = Decimal("1000000")
     custo = (entrada * tokens_entrada + saida * tokens_saida) / milhao
     return custo.quantize(Decimal("0.000001"))

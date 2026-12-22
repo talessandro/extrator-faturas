@@ -30,7 +30,7 @@ class ResultadoFatura:
 
 
 def normalizar(campo: str, valor: Any) -> str:
-    """Normaliza para comparação justa: trim, caixa, data ISO, valores em centavos."""
+    """Normaliza para comparação: trim, caixa, espaços, data ISO, centavos, CNPJ dígitos."""
     texto = str(valor).strip()
     if campo == "cnpj_emissor":
         return "".join(ch for ch in texto if ch.isdigit())
@@ -83,6 +83,18 @@ def avaliar_modelo(
                     acerto_total=False,
                     custo_usd=exc.custo_usd,
                     latencia_ms=exc.latencia_ms,
+                )
+            )
+            continue
+        except Exception:
+            # Erro de transporte/API do SDK: registra a fatura como errada e segue.
+            resultados.append(
+                ResultadoFatura(
+                    arquivo=arquivo,
+                    por_campo={campo: False for campo in gabarito[arquivo]},
+                    acerto_total=False,
+                    custo_usd=Decimal("0"),
+                    latencia_ms=0,
                 )
             )
             continue
@@ -152,7 +164,11 @@ def main(argv: list[str] | None = None) -> int:
     faturas, gabarito = carregar_dataset()
     chave = obter_chave(args.provider)
     ocr: MotorOcr = obter_ocr_padrao()
+    from extrator_faturas.config import PRECOS_POR_MILHAO, ConfiguracaoInvalida
+
     for modelo in [m.strip() for m in args.modelos.split(",") if m.strip()]:
+        if modelo not in PRECOS_POR_MILHAO:
+            raise ConfiguracaoInvalida(f"modelo sem preço na tabela: {modelo}")
         provedor = criar_provedor(args.provider, modelo, chave=chave)
         resultados = avaliar_modelo(provedor, faturas, gabarito, ocr)
         print(formatar_tabela(modelo, resultados))

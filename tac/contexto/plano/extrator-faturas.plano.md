@@ -4,7 +4,7 @@
 
 ## TL;DR
 
-**Fase atual: fase 2 (eval) entregue e medida; próxima decisão é seguir para a fase 2b (conta AWS pessoal) e abrir o PR da fase 2.**
+**Fase atual: fase 2 (eval) entregue, medida e em PR (#10); próxima fase é a 2b (conta AWS pessoal).**
 
 **Onde estamos:**
 - Regras, refin-tech e plano escritos (2026-12-16).
@@ -36,4 +36,4 @@ Se uma fase falhar duas vezes seguidas num ponto que não é do domínio (ex.: O
 | 2026-12-16 | — | Regras v1, refin-tech e plano inicial aprovados | `tac/contexto/` | — |
 | 2026-12-16 | 0 | Esqueleto FastAPI + Pydantic (`GET /health`), `pyproject.toml` com uv/ruff/mypy/pytest, `uv.lock`, teste de contrato | `uv run pytest -q` → 1 passed; `ruff check .` → All checks passed; `ruff format --check .` → 12 files already formatted; `mypy .` → Success: no issues found in 3 source files | PR #1 mergeado (8f40630); CI verde nos 3 checks |
 | 2026-12-16 | 1 | Padrões em camadas (refin-tech seção 9, DT-12); config por env; domínio; validação; extração de texto + OCR local atrás de Protocol; adaptadores Claude/DeepSeek; pipeline; repositório em memória; API `POST /extract`; 17 testes com dublês e faturas sintéticas | `uv run pytest -q` → 17 passed; `ruff check .` → All checks passed; `ruff format --check .` → 35 files already formatted; `mypy .` → Success: no issues found in 25 source files | PR #3 mergeado (0a8212c); CI verde; revisor: aprovado com 6 ressalvas, 0 blockers |
-| 2026-12-21 | 2 | Dataset fixo de 20 faturas sintéticas com gabarito (`eval/dataset/`, `eval/gerar_dataset.py`); script `python -m extrator_faturas.eval --provider ... --modelos ...`; normalização, acerto por campo/fatura, custo por tokens (tabela provisória DT-13) e latência; testes com dublês; teste de regressão de provedor desconhecido | `uv run pytest -q` → 40 passed; ruff ok; mypy ok (30 arquivos) | eval real 2026-12-21: Claude haiku 18/20 (US$ 0.002602, 1234 ms) e sonnet 19/20 (US$ 0.041852, 1667 ms); DeepSeek flash 18/20 (US$ 0.001728, 1261 ms) e pro 19/20 (US$ 0.011172, 6619 ms); OCR RapidOCR; pares escolhidos (DT-14) |
+| 2026-12-21 | 2 | Dataset fixo de 20 faturas sintéticas com gabarito (`eval/dataset/`, `eval/gerar_dataset.py`); script `python -m extrator_faturas.eval --provider ... --modelos ...`; normalização, acerto por campo/fatura, custo por tokens (tabela DT-13) e latência; testes com dublês; teste de regressão de provedor desconhecido | `uv run pytest -q` → 40 passed; ruff ok; mypy ok (30 arquivos) | eval real 2026-12-21: Claude haiku 18/20 (US$ 0.002602, 1234 ms) e sonnet 19/20 (US$ 0.041852, 1667 ms); DeepSeek flash 18/20 (US$ 0.001728, 1261 ms) e pro 19/20 (US$ 0.011172, 6619 ms); OCR RapidOCR; pares escolhidos (DT-14) |
