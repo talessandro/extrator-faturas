@@ -174,3 +174,23 @@ def test_provedor_desconhecido_gera_erro_de_configuracao() -> None:
         criar_provedor(desconhecido, "modelo")
     with pytest.raises(ConfiguracaoInvalida, match="provedor desconhecido"):
         obter_chave(desconhecido)
+
+
+def test_obter_chave_usa_ssm_quando_env_ausente(monkeypatch: pytest.MonkeyPatch) -> None:
+    import sys
+    import types
+
+    from extrator_faturas.config import obter_chave
+
+    class _Ssm:
+        def get_parameter(self, **_: object) -> dict[str, object]:
+            return {"Parameter": {"Value": "chave-do-ssm"}}
+
+    modulo = types.ModuleType("boto3")
+    modulo.client = lambda *a, **k: _Ssm()  # type: ignore[attr-defined]
+    monkeypatch.setitem(sys.modules, "boto3", modulo)
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.setenv("SSM_PARAM_ANTHROPIC_API_KEY", "/extrator-faturas/anthropic-api-key")
+    monkeypatch.setenv("AWS_REGION", "us-east-2")
+
+    assert obter_chave("claude") == "chave-do-ssm"

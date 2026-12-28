@@ -57,6 +57,11 @@ CHAVES_ENV: dict[ProvedorNome, str] = {
     "deepseek": "DEEPSEEK_API_KEY",
 }
 
+PARAM_SSM_ENV: dict[ProvedorNome, str] = {
+    "claude": "SSM_PARAM_ANTHROPIC_API_KEY",
+    "deepseek": "SSM_PARAM_DEEPSEEK_API_KEY",
+}
+
 
 def obter_chave(provedor: ProvedorNome) -> str:
     """Lê a chave do provedor só do ambiente; nunca de arquivo (RN-11)."""
@@ -64,9 +69,17 @@ def obter_chave(provedor: ProvedorNome) -> str:
     if nome is None:
         raise ConfiguracaoInvalida("provedor desconhecido")
     chave = os.environ.get(nome)
-    if not chave:
-        raise ConfiguracaoInvalida(f"{nome} ausente")
-    return chave
+    if chave:
+        return chave
+    parametro = os.environ.get(PARAM_SSM_ENV[provedor])
+    if parametro:
+        import boto3
+
+        cliente = boto3.client("ssm", region_name=os.environ.get("AWS_REGION"))
+        valor = cliente.get_parameter(Name=parametro, WithDecryption=True)["Parameter"]["Value"]
+        if valor:
+            return str(valor)
+    raise ConfiguracaoInvalida(f"{nome} ausente")
 
 
 # Preços em USD por milhão de tokens (entrada, saída), conferidos nas docs em 2026-12-21.
