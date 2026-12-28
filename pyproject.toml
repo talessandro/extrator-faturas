@@ -19,9 +19,6 @@ dependencies = [
     "uvicorn>=0.34",
 ]
 
-[project.scripts]
-claude-review = "extrator_faturas.bridge:main"
-
 [dependency-groups]
 dev = [
     "httpx>=0.28",

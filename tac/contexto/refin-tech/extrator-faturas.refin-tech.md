@@ -117,7 +117,8 @@ Estrutura em camadas, escrita do zero (nenhum trecho de código da Lemon):
 - [x] Nomes exatos dos modelos por provedor e preços por token — conferidos em 2026-12-21 (DT-13).
 - [ ] Pacote de OCR (RapidOCR/onnxruntime) estável dentro de imagem de contêiner Lambda — validar na fase 3.
 - [ ] Limite de payload da Function URL para PDF de fatura (6 MB) — validar na fase 3.
-- [ ] Retenção de PDFs e resultados na AWS — decidir na fase 3.
+- [ ] Retenção de PDFs e resultados na AWS — decidir na fase 3 (hoje: versões não atuais do S3 expiram em 30 dias; versão atual sem expiração).
+- [ ] API usar S3 de faturas e DynamoDB de resultados (fase 3 provisiona, mas a API ainda usa repositório em memória) — débito da fase 3.
 
 ## 10. Plano da fase 3 — infra e deploy
 

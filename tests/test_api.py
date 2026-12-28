@@ -201,3 +201,39 @@ def test_obter_chave_usa_ssm_quando_env_ausente(monkeypatch: pytest.MonkeyPatch)
     assert obter_chave("claude") == "chave-do-ssm"
     assert ssm.chamada["Name"] == "/extrator-faturas/anthropic-api-key"
     assert ssm.chamada["WithDecryption"] is True
+
+
+def test_ler_ssm_erro_vira_configuracao_invalida(monkeypatch: pytest.MonkeyPatch) -> None:
+    import sys
+    import types
+
+    from extrator_faturas.config import _ler_ssm, limpar_cache_settings
+
+    class _Erro(Exception):
+        pass
+
+    class _Cliente:
+        def get_parameter(self, **_: object) -> dict[str, object]:
+            raise _Erro("AccessDenied detalhe-da-aws")
+
+    modulo = types.ModuleType("boto3")
+    modulo.client = lambda *a, **k: _Cliente()  # type: ignore[attr-defined]
+    monkeypatch.setitem(sys.modules, "boto3", modulo)
+    botocore = types.ModuleType("botocore")
+    exc_mod = types.ModuleType("botocore.exceptions")
+    exc_mod.ClientError = _Erro  # type: ignore[attr-defined]
+    botocore.exceptions = exc_mod  # type: ignore[attr-defined]
+    monkeypatch.setitem(sys.modules, "botocore", botocore)
+    monkeypatch.setitem(sys.modules, "botocore.exceptions", exc_mod)
+    limpar_cache_settings()
+
+    with pytest.raises(ConfiguracaoInvalida) as erro:
+        _ler_ssm("/extrator-faturas/anthropic-api-key")
+
+    assert "detalhe-da-aws" not in str(erro.value)
+
+
+def test_lambda_handler_e_chamavel() -> None:
+    from extrator_faturas.api.lambda_handler import handler
+
+    assert callable(handler)

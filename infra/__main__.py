@@ -64,14 +64,8 @@ resultados = aws.dynamodb.Table(
     point_in_time_recovery=aws.dynamodb.TablePointInTimeRecoveryArgs(enabled=False),
 )
 
-repositorio = aws.ecr.Repository(
-    "api",
-    name="extrator-faturas-api",
-    image_tag_mutability="IMMUTABLE",
-    image_scanning_configuration=aws.ecr.RepositoryImageScanningConfigurationArgs(
-        scan_on_push=True
-    ),
-)
+# O repositório ECR é criado no bootstrap (o primeiro push acontece antes do pulumi up).
+repositorio = aws.ecr.get_repository(name="extrator-faturas-api")
 aws.ecr.LifecyclePolicy(
     "api-ciclo-vida",
     repository=repositorio.name,

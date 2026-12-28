@@ -22,24 +22,25 @@ env:
 
 jobs:
   preview:
-    if: github.event_name == 'pull_request' && vars.AWS_PREVIEW_ROLE_ARN != ''
+    if: github.event_name == 'pull_request' && vars.AWS_PREVIEW_ROLE_ARN != '' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
-        with:
-          role-to-assume: ${{ vars.AWS_PREVIEW_ROLE_ARN }}
-          aws-region: ${{ env.AWS_REGION }}
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           enable-cache: true
       - run: uv sync --frozen
       - run: uv run pytest
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ vars.AWS_PREVIEW_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
       - run: curl -fsSL https://get.pulumi.com | sh -s -- --version "$PULUMI_VERSION"
       - run: export PATH="$HOME/.pulumi/bin:$PATH" && pulumi login "s3://${{ vars.PULUMI_STATE_BUCKET }}" && cd infra && pulumi stack select "$PULUMI_STACK" --create --non-interactive && pulumi preview --non-interactive --stack "$PULUMI_STACK"
         env:
           IMAGE_TAG: ${{ github.sha }}-${{ github.run_attempt }}
+          PULUMI_CONFIG_PASSPHRASE: ${{ secrets.PULUMI_CONFIG_PASSPHRASE }}
 
   deploy:
     if: github.event_name == 'push' && vars.AWS_DEPLOY_ROLE_ARN != ''
@@ -69,3 +70,4 @@ jobs:
       - run: export PATH="$HOME/.pulumi/bin:$PATH" && pulumi login "s3://${{ vars.PULUMI_STATE_BUCKET }}" && cd infra && pulumi stack select "$PULUMI_STACK" --create --non-interactive && pulumi up --yes --non-interactive --stack "$PULUMI_STACK"
         env:
           IMAGE_TAG: ${{ github.sha }}-${{ github.run_attempt }}
+          PULUMI_CONFIG_PASSPHRASE: ${{ secrets.PULUMI_CONFIG_PASSPHRASE }}
