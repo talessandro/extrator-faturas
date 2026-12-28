@@ -1,6 +1,6 @@
 # Fase 3 — Infra e deploy na AWS
 
-**TL;DR:** rode `scripts/bootstrap-aws.sh` uma vez no AWS CloudShell, crie as variáveis `AWS_PREVIEW_ROLE_ARN`, `AWS_DEPLOY_ROLE_ARN` e `PULUMI_STATE_BUCKET` no GitHub; PR roda `pulumi preview` e merge na `main` faz deploy da Lambda pela Function URL, com chaves no SSM e sem access key no GitHub.
+**TL;DR:** rode `scripts/bootstrap-aws.sh` uma vez no AWS CloudShell (cria bucket de estado, ECR, OIDC, roles e parâmetros SSM), crie as variáveis `AWS_PREVIEW_ROLE_ARN`, `AWS_DEPLOY_ROLE_ARN` e `PULUMI_STATE_BUCKET` e o secret `PULUMI_CONFIG_PASSPHRASE` no GitHub e reexecute o workflow do PR; PR roda `pulumi preview` e merge na `main` faz deploy da Lambda pela Function URL, com chaves no SSM e sem access key no GitHub.
 
 **Por quê:** atende RN-16 a RN-19 (Pulumi em Python, Lambda em contêiner, S3, DynamoDB, SSM, OIDC, Budgets) com plano e custo aprovados em 2026-12-28.
 

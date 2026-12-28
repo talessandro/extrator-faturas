@@ -68,6 +68,9 @@ JSON
   else
     aws iam create-role --role-name "$nome" --assume-role-policy-document "$confianca" >/dev/null
   fi
+  if [ "$nome" = "$ROLE_DEPLOY" ] && aws iam get-role-policy --role-name "$nome" --policy-name DeployExtratorFaturas >/dev/null 2>&1; then
+    aws iam delete-role-policy --role-name "$nome" --policy-name DeployExtratorFaturas
+  fi
   aws iam put-role-policy --role-name "$nome" --policy-name "${nome}Policy" --policy-document "$politica"
 }
 

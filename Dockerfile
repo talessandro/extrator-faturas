@@ -7,6 +7,6 @@ WORKDIR /var/task
 
 COPY pyproject.toml uv.lock README.md ./
 COPY src ./src
-RUN pip install --no-cache-dir uv && uv export --frozen --no-dev --no-hashes -o requirements.txt && uv pip install --system --no-cache-dir -r requirements.txt && uv pip install --system --no-cache-dir --no-deps . && rm -rf /root/.cache requirements.txt
+RUN pip install --no-cache-dir uv && uv export --frozen --no-dev --no-hashes --no-emit-project -o requirements.txt && uv pip install --system --no-cache-dir -r requirements.txt && uv pip install --system --no-cache-dir --no-deps . && rm -rf /root/.cache requirements.txt
 
 CMD ["extrator_faturas.api.lambda_handler.handler"]

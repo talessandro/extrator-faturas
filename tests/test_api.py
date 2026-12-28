@@ -237,3 +237,30 @@ def test_lambda_handler_e_chamavel() -> None:
     from extrator_faturas.api.lambda_handler import handler
 
     assert callable(handler)
+
+
+def test_lambda_handler_responde_health() -> None:
+    from extrator_faturas.api.lambda_handler import handler
+
+    resposta = handler(
+        {
+            "version": "2.0",
+            "routeKey": "GET /health",
+            "rawPath": "/health",
+            "rawQueryString": "",
+            "headers": {},
+            "requestContext": {
+                "http": {
+                    "method": "GET",
+                    "path": "/health",
+                    "sourceIp": "127.0.0.1",
+                    "userAgent": "teste",
+                },
+                "domainName": "teste",
+                "stage": "$default",
+            },
+        },
+        None,  # type: ignore[arg-type]
+    )
+
+    assert resposta["statusCode"] == 200
