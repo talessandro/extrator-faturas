@@ -46,7 +46,7 @@ strict = true
 mypy_path = "src"
 packages = ["extrator_faturas"]
 [[tool.mypy.overrides]]
-module = ["boto3", "pulumi", "pulumi_aws", "pypdf", "pypdfium2", "rapidocr_onnxruntime", "reportlab", "reportlab.*", "anthropic", "openai"]
+module = ["boto3", "botocore", "botocore.*", "pulumi", "pulumi_aws", "pypdf", "pypdfium2", "rapidocr_onnxruntime", "reportlab", "reportlab.*", "anthropic", "openai"]
 ignore_missing_imports = true
 
 [build-system]

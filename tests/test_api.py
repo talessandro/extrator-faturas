@@ -183,14 +183,21 @@ def test_obter_chave_usa_ssm_quando_env_ausente(monkeypatch: pytest.MonkeyPatch)
     from extrator_faturas.config import obter_chave
 
     class _Ssm:
-        def get_parameter(self, **_: object) -> dict[str, object]:
+        def __init__(self) -> None:
+            self.chamada: dict[str, object] = {}
+
+        def get_parameter(self, **kwargs: object) -> dict[str, object]:
+            self.chamada = kwargs
             return {"Parameter": {"Value": "chave-do-ssm"}}
 
+    ssm = _Ssm()
     modulo = types.ModuleType("boto3")
-    modulo.client = lambda *a, **k: _Ssm()  # type: ignore[attr-defined]
+    modulo.client = lambda *a, **k: ssm  # type: ignore[attr-defined]
     monkeypatch.setitem(sys.modules, "boto3", modulo)
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
     monkeypatch.setenv("SSM_PARAM_ANTHROPIC_API_KEY", "/extrator-faturas/anthropic-api-key")
     monkeypatch.setenv("AWS_REGION", "us-east-2")
 
     assert obter_chave("claude") == "chave-do-ssm"
+    assert ssm.chamada["Name"] == "/extrator-faturas/anthropic-api-key"
+    assert ssm.chamada["WithDecryption"] is True

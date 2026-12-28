@@ -1,19 +1,19 @@
 """Infraestrutura da AWS para o extrator de faturas (fase 3)."""
 
 import json
+import os
 
 import pulumi
 import pulumi_aws as aws
 
 config = pulumi.Config()
-image_tag = config.require("imageTag")
-llm_provider = config.get("llmProvider") or "deepseek"
-llm_primary_model = config.get("llmPrimaryModel")
-llm_fallback_model = config.get("llmFallbackModel")
-regiao = aws.get_region().name
+image_tag = os.environ.get("IMAGE_TAG") or config.require("imageTag")
+llm_provider = config.get("llmProvider") or os.environ.get("LLM_PROVIDER") or "deepseek"
+llm_primary_model = config.get("llmPrimaryModel") or os.environ.get("LLM_PRIMARY_MODEL")
+llm_fallback_model = config.get("llmFallbackModel") or os.environ.get("LLM_FALLBACK_MODEL")
 
-chamador = aws.get_caller_identity()
-conta = chamador.account_id
+regiao = aws.get_region().name
+conta = aws.get_caller_identity().account_id
 parametros = {
     "claude": "/extrator-faturas/anthropic-api-key",
     "deepseek": "/extrator-faturas/deepseek-api-key",
@@ -32,6 +32,28 @@ faturas = aws.s3.Bucket(
         )
     ),
 )
+aws.s3.BucketPublicAccessBlock(
+    "faturas-bloqueio-publico",
+    bucket=faturas.id,
+    block_public_acls=True,
+    block_public_policy=True,
+    ignore_public_acls=True,
+    restrict_public_buckets=True,
+)
+aws.s3.BucketLifecycleConfigurationV2(
+    "faturas-ciclo-vida",
+    bucket=faturas.id,
+    rules=[
+        aws.s3.BucketLifecycleConfigurationV2RuleArgs(
+            id="expirar-versoes-antigas",
+            status="Enabled",
+            filter=aws.s3.BucketLifecycleConfigurationV2RuleFilterArgs(prefix=""),
+            noncurrent_version_expiration=aws.s3.BucketLifecycleConfigurationV2RuleNoncurrentVersionExpirationArgs(
+                noncurrent_days=30
+            ),
+        )
+    ],
+)
 
 resultados = aws.dynamodb.Table(
     "resultados",
@@ -39,14 +61,35 @@ resultados = aws.dynamodb.Table(
     billing_mode="PAY_PER_REQUEST",
     hash_key="documento_id",
     attributes=[aws.dynamodb.TableAttributeArgs(name="documento_id", type="S")],
+    point_in_time_recovery=aws.dynamodb.TablePointInTimeRecoveryArgs(enabled=False),
 )
 
 repositorio = aws.ecr.Repository(
     "api",
     name="extrator-faturas-api",
-    image_tag_mutability="MUTABLE",
+    image_tag_mutability="IMMUTABLE",
     image_scanning_configuration=aws.ecr.RepositoryImageScanningConfigurationArgs(
         scan_on_push=True
+    ),
+)
+aws.ecr.LifecyclePolicy(
+    "api-ciclo-vida",
+    repository=repositorio.name,
+    policy=json.dumps(
+        {
+            "rules": [
+                {
+                    "rulePriority": 1,
+                    "description": "manter as 5 imagens mais recentes",
+                    "selection": {
+                        "tagStatus": "any",
+                        "countType": "imageCountMoreThan",
+                        "countNumber": 5,
+                    },
+                    "action": {"type": "expire"},
+                }
+            ]
+        }
     ),
 )
 
@@ -95,7 +138,6 @@ ambiente = {
     "LLM_PROVIDER": llm_provider,
     "SSM_PARAM_ANTHROPIC_API_KEY": parametros["claude"],
     "SSM_PARAM_DEEPSEEK_API_KEY": parametros["deepseek"],
-    "AWS_REGION": regiao,
     "S3_BUCKET_FATURAS": faturas.bucket,
     "DYNAMODB_TABELA_RESULTADOS": resultados.name,
 }
@@ -116,14 +158,17 @@ funcao = aws.lambda_.Function(
 )
 
 aws.lambda_.Permission(
-    "function-url-publica",
-    action="lambda:InvokeFunction",
-    function_name=funcao.name,
+    "function-url-invoke-url",
+    action="lambda:InvokeFunctionUrl",
+    function=funcao.name,
     principal="*",
-    invoke_function_url_config=aws.lambda_.PermissionInvokeFunctionUrlConfigArgs(
-        function_url_auth_type="NONE"
-    ),
     function_url_auth_type="NONE",
+)
+aws.lambda_.Permission(
+    "function-url-invoke",
+    action="lambda:InvokeFunction",
+    function=funcao.name,
+    principal="*",
 )
 
 url = aws.lambda_.FunctionUrl(

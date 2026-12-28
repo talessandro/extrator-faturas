@@ -140,7 +140,7 @@ Aprovado pelo Thiago em 2026-12-28 antes de codar (RN-19).
 
 | Serviço | Estimativa mensal |
 |---|---|
-| Lambda (500 invocações, 512 MB, ~2 s) | US$ 0,00 (free tier) |
+| Lambda (500 invocações, 1024 MB, ~2 s) | US$ 0,00 (free tier) |
 | Function URL | US$ 0,00 |
 | ECR (imagem ~600 MB) | ~US$ 0,06 |
 | S3 (estado + PDFs, <1 GB) | ~US$ 0,02 |

@@ -1,0 +1,13 @@
+.git
+.venv
+.venv/
+eval
+tests
+docs
+infra
+tac
+HANDOFF.md
+.claude
+.vscode
+**/__pycache__
+*.pyc
