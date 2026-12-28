@@ -39,7 +39,7 @@ jobs:
       - run: curl -fsSL https://get.pulumi.com | sh -s -- --version "$PULUMI_VERSION"
       - run: export PATH="$HOME/.pulumi/bin:$PATH" && pulumi login "s3://${{ vars.PULUMI_STATE_BUCKET }}" && cd infra && pulumi stack select "$PULUMI_STACK" --create --non-interactive && pulumi preview --non-interactive --stack "$PULUMI_STACK"
         env:
-          IMAGE_TAG: ${{ github.sha }}
+          IMAGE_TAG: ${{ github.sha }}-${{ github.run_attempt }}
 
   deploy:
     if: github.event_name == 'push' && vars.AWS_DEPLOY_ROLE_ARN != ''
@@ -64,8 +64,8 @@ jobs:
           context: .
           platforms: linux/amd64
           push: true
-          tags: ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${{ github.sha }}
+          tags: ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${{ github.sha }}-${{ github.run_attempt }}
       - run: curl -fsSL https://get.pulumi.com | sh -s -- --version "$PULUMI_VERSION"
       - run: export PATH="$HOME/.pulumi/bin:$PATH" && pulumi login "s3://${{ vars.PULUMI_STATE_BUCKET }}" && cd infra && pulumi stack select "$PULUMI_STACK" --create --non-interactive && pulumi up --yes --non-interactive --stack "$PULUMI_STACK"
         env:
-          IMAGE_TAG: ${{ github.sha }}
+          IMAGE_TAG: ${{ github.sha }}-${{ github.run_attempt }}

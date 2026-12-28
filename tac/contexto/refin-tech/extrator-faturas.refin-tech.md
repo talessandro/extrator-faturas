@@ -134,7 +134,7 @@ Aprovado pelo Thiago em 2026-12-28 antes de codar (RN-19).
 | Chaves | SSM Parameter Store SecureString (`/extrator-faturas/anthropic-api-key` e `/extrator-faturas/deepseek-api-key`), criadas no bootstrap via CloudShell, nunca no repo; Lambda lê via `SSM_PARAM_*` no ambiente (fallback de `obter_chave`) |
 | Custo | AWS Budgets de US$ 10/mês com alertas em 80% e 100% criado no console na fase 2b (RN-17); não duplicado em código |
 | CI/CD | GitHub Actions com OIDC: PR → `pulumi preview`; merge na `main` → `pulumi up` |
-| Bootstrap | Script único manual (bucket de estado, provedor OIDC do GitHub, role de deploy) rodado pelo **AWS CloudShell** (credenciais temporárias do console, sem access key na máquina) |
+| Bootstrap | Script único manual rodado pelo **AWS CloudShell** (credenciais temporárias): bucket de estado, provedor OIDC, repositório ECR, parâmetros SSM e duas roles (preview por PR e deploy só na main) |
 
 ### Custo estimado (us-east-2, dezenas de extrações/mês)
 

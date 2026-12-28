@@ -50,6 +50,7 @@ def obter_settings() -> Settings:
 
 def limpar_cache_settings() -> None:
     obter_settings.cache_clear()
+    _ler_ssm.cache_clear()
 
 
 CHAVES_ENV: dict[ProvedorNome, str] = {

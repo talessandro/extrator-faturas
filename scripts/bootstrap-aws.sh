@@ -25,6 +25,16 @@ if ! aws s3api head-bucket --bucket "$BUCKET_ESTADO" 2>/dev/null; then
     --create-bucket-configuration LocationConstraint="$REGIAO" >/dev/null
 fi
 aws s3api put-bucket-versioning --bucket "$BUCKET_ESTADO" --versioning-configuration Status=Enabled
+aws s3api put-public-access-block --bucket "$BUCKET_ESTADO" \
+  --public-access-block-configuration BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true
+aws s3api put-bucket-encryption --bucket "$BUCKET_ESTADO" \
+  --server-side-encryption-configuration '{"Rules":[{"ApplyServerSideEncryptionByDefault":{"SSEAlgorithm":"AES256"}}]}'
+
+# 1b. Repositório ECR (o primeiro push da imagem acontece antes do pulumi up)
+if ! aws ecr describe-repositories --repository-names "$REPO_ECR" --region "$REGIAO" >/dev/null 2>&1; then
+  aws ecr create-repository --repository-name "$REPO_ECR" --region "$REGIAO" \
+    --image-tag-mutability IMMUTABLE --image-scanning-configuration scanOnPush=true >/dev/null
+fi
 
 # 2. Provedor OIDC do GitHub
 if ! aws iam get-open-id-connect-provider --open-id-connect-provider-arn "$PROVEDOR_OIDC" 2>/dev/null; then
@@ -66,13 +76,14 @@ POLITICA_PREVIEW=$(cat <<JSON
 {
   "Version": "2012-10-17",
   "Statement": [
-    {"Effect": "Allow", "Action": ["s3:GetObject", "s3:ListBucket", "s3:GetBucketLocation", "s3:GetBucketVersioning"], "Resource": ["arn:aws:s3:::${BUCKET_ESTADO}", "arn:aws:s3:::${BUCKET_ESTADO}/*"]},
-    {"Effect": "Allow", "Action": ["s3:GetObject", "s3:ListBucket", "s3:GetBucketLocation"], "Resource": ["arn:aws:s3:::${BUCKET_FATURAS}", "arn:aws:s3:::${BUCKET_FATURAS}/*"]},
-    {"Effect": "Allow", "Action": ["dynamodb:DescribeTable", "dynamodb:ListTagsOfResource"], "Resource": "arn:aws:dynamodb:${REGIAO}:${CONTA}:table/${TABELA}"},
-    {"Effect": "Allow", "Action": ["lambda:GetFunction", "lambda:GetFunctionConfiguration", "lambda:GetFunctionUrlConfig", "lambda:ListFunctions"], "Resource": "*"},
-    {"Effect": "Allow", "Action": ["ecr:DescribeRepositories", "ecr:DescribeImages", "ecr:GetLifecyclePolicy"], "Resource": "arn:aws:ecr:${REGIAO}:${CONTA}:repository/${REPO_ECR}"},
-    {"Effect": "Allow", "Action": ["iam:GetRole", "iam:GetRolePolicy", "iam:ListRolePolicies", "iam:ListAttachedRolePolicies"], "Resource": "arn:aws:iam::${CONTA}:role/extrator-faturas-*"},
-    {"Effect": "Allow", "Action": ["ssm:GetParameter"], "Resource": ["arn:aws:ssm:${REGIAO}:${CONTA}:parameter/extrator-faturas/anthropic-api-key", "arn:aws:ssm:${REGIAO}:${CONTA}:parameter/extrator-faturas/deepseek-api-key"]}
+    {"Effect": "Allow", "Action": ["s3:GetObject", "s3:PutObject", "s3:DeleteObject", "s3:AbortMultipartUpload"], "Resource": "arn:aws:s3:::${BUCKET_ESTADO}/*"},
+    {"Effect": "Allow", "Action": ["s3:ListBucket", "s3:GetBucketLocation", "s3:GetBucketVersioning"], "Resource": "arn:aws:s3:::${BUCKET_ESTADO}"},
+    {"Effect": "Allow", "Action": ["s3:GetObject", "s3:ListBucket", "s3:GetBucketLocation", "s3:GetBucketVersioning", "s3:GetBucketLifecycleConfiguration", "s3:GetBucketPublicAccessBlock", "s3:GetEncryptionConfiguration"], "Resource": ["arn:aws:s3:::${BUCKET_FATURAS}", "arn:aws:s3:::${BUCKET_FATURAS}/*"]},
+    {"Effect": "Allow", "Action": ["dynamodb:DescribeTable", "dynamodb:DescribeTimeToLive", "dynamodb:DescribeContinuousBackups", "dynamodb:ListTagsOfResource"], "Resource": "arn:aws:dynamodb:${REGIAO}:${CONTA}:table/${TABELA}"},
+    {"Effect": "Allow", "Action": ["lambda:GetFunction", "lambda:GetFunctionConfiguration", "lambda:GetPolicy", "lambda:GetFunctionUrlConfig", "lambda:ListTags"], "Resource": "arn:aws:lambda:${REGIAO}:${CONTA}:function:extrator-faturas-*"},
+    {"Effect": "Allow", "Action": ["ecr:DescribeRepositories", "ecr:DescribeImages", "ecr:GetLifecyclePolicy", "ecr:GetRepositoryPolicy"], "Resource": "arn:aws:ecr:${REGIAO}:${CONTA}:repository/${REPO_ECR}"},
+    {"Effect": "Allow", "Action": ["iam:GetRole", "iam:GetRolePolicy", "iam:ListRolePolicies", "iam:ListAttachedRolePolicies", "iam:ListInstanceProfilesForRole", "iam:ListRoleTags"], "Resource": "arn:aws:iam::${CONTA}:role/extrator-faturas-*"},
+    {"Effect": "Allow", "Action": ["logs:DescribeLogGroups"], "Resource": "arn:aws:logs:${REGIAO}:${CONTA}:log-group:/aws/lambda/extrator-faturas-*"}
   ]
 }
 JSON
@@ -85,13 +96,12 @@ POLITICA_DEPLOY=$(cat <<JSON
   "Version": "2012-10-17",
   "Statement": [
     {"Effect": "Allow", "Action": ["s3:*"], "Resource": ["arn:aws:s3:::${BUCKET_ESTADO}", "arn:aws:s3:::${BUCKET_ESTADO}/*", "arn:aws:s3:::${BUCKET_FATURAS}", "arn:aws:s3:::${BUCKET_FATURAS}/*"]},
-    {"Effect": "Allow", "Action": ["dynamodb:CreateTable", "dynamodb:DeleteTable", "dynamodb:DescribeTable", "dynamodb:UpdateTable", "dynamodb:ListTagsOfResource", "dynamodb:TagResource", "dynamodb:UntagResource"], "Resource": "arn:aws:dynamodb:${REGIAO}:${CONTA}:table/${TABELA}"},
-    {"Effect": "Allow", "Action": ["ecr:CreateRepository", "ecr:DeleteRepository", "ecr:DescribeRepositories", "ecr:DescribeImages", "ecr:PutLifecyclePolicy", "ecr:GetLifecyclePolicy", "ecr:SetRepositoryPolicy", "ecr:TagResource"], "Resource": "arn:aws:ecr:${REGIAO}:${CONTA}:repository/${REPO_ECR}"},
+    {"Effect": "Allow", "Action": ["dynamodb:CreateTable", "dynamodb:DeleteTable", "dynamodb:DescribeTable", "dynamodb:DescribeTimeToLive", "dynamodb:DescribeContinuousBackups", "dynamodb:UpdateTable", "dynamodb:ListTagsOfResource", "dynamodb:TagResource", "dynamodb:UntagResource"], "Resource": "arn:aws:dynamodb:${REGIAO}:${CONTA}:table/${TABELA}"},
+    {"Effect": "Allow", "Action": ["ecr:DescribeRepositories", "ecr:DescribeImages", "ecr:PutLifecyclePolicy", "ecr:GetLifecyclePolicy", "ecr:GetRepositoryPolicy", "ecr:SetRepositoryPolicy", "ecr:TagResource", "ecr:InitiateLayerUpload", "ecr:UploadLayerPart", "ecr:CompleteLayerUpload", "ecr:PutImage", "ecr:BatchCheckLayerAvailability", "ecr:BatchGetImage", "ecr:GetDownloadUrlForLayer"], "Resource": "arn:aws:ecr:${REGIAO}:${CONTA}:repository/${REPO_ECR}"},
     {"Effect": "Allow", "Action": ["ecr:GetAuthorizationToken"], "Resource": "*"},
     {"Effect": "Allow", "Action": ["lambda:CreateFunction", "lambda:DeleteFunction", "lambda:GetFunction", "lambda:GetFunctionConfiguration", "lambda:UpdateFunctionCode", "lambda:UpdateFunctionConfiguration", "lambda:AddPermission", "lambda:RemovePermission", "lambda:GetPolicy", "lambda:CreateFunctionUrlConfig", "lambda:UpdateFunctionUrlConfig", "lambda:DeleteFunctionUrlConfig", "lambda:GetFunctionUrlConfig", "lambda:TagResource", "lambda:UntagResource", "lambda:ListTags"], "Resource": "arn:aws:lambda:${REGIAO}:${CONTA}:function:extrator-faturas-*"},
-    {"Effect": "Allow", "Action": ["ssm:GetParameter"], "Resource": ["arn:aws:ssm:${REGIAO}:${CONTA}:parameter/extrator-faturas/anthropic-api-key", "arn:aws:ssm:${REGIAO}:${CONTA}:parameter/extrator-faturas/deepseek-api-key"]},
     {"Effect": "Allow", "Action": ["logs:CreateLogGroup", "logs:DescribeLogGroups", "logs:PutRetentionPolicy", "logs:TagResource"], "Resource": "arn:aws:logs:${REGIAO}:${CONTA}:log-group:/aws/lambda/extrator-faturas-*"},
-    {"Effect": "Allow", "Action": ["iam:GetRole", "iam:CreateRole", "iam:DeleteRole", "iam:PutRolePolicy", "iam:DeleteRolePolicy", "iam:GetRolePolicy", "iam:ListRolePolicies", "iam:ListAttachedRolePolicies", "iam:AttachRolePolicy", "iam:DetachRolePolicy", "iam:PassRole", "iam:TagRole", "iam:UntagRole", "iam:ListRoleTags"], "Resource": "arn:aws:iam::${CONTA}:role/extrator-faturas-*"},
+    {"Effect": "Allow", "Action": ["iam:GetRole", "iam:CreateRole", "iam:DeleteRole", "iam:PutRolePolicy", "iam:DeleteRolePolicy", "iam:GetRolePolicy", "iam:ListRolePolicies", "iam:ListAttachedRolePolicies", "iam:AttachRolePolicy", "iam:DetachRolePolicy", "iam:PassRole", "iam:TagRole", "iam:UntagRole", "iam:ListRoleTags", "iam:UpdateAssumeRolePolicy"], "Resource": "arn:aws:iam::${CONTA}:role/extrator-faturas-*"},
     {"Effect": "Allow", "Action": ["iam:ListInstanceProfilesForRole"], "Resource": "arn:aws:iam::${CONTA}:role/extrator-faturas-*"}
   ]
 }

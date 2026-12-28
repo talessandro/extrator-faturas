@@ -115,6 +115,31 @@ aws.iam.RolePolicyAttachment(
     policy_arn="arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole",
 )
 aws.iam.RolePolicy(
+    "lambda-ecr",
+    role=execucao_lambda.id,
+    policy=json.dumps(
+        {
+            "Version": "2012-10-17",
+            "Statement": [
+                {
+                    "Effect": "Allow",
+                    "Action": ["ecr:GetAuthorizationToken"],
+                    "Resource": "*",
+                },
+                {
+                    "Effect": "Allow",
+                    "Action": [
+                        "ecr:BatchCheckLayerAvailability",
+                        "ecr:BatchGetImage",
+                        "ecr:GetDownloadUrlForLayer",
+                    ],
+                    "Resource": repositorio.arn,
+                },
+            ],
+        }
+    ),
+)
+aws.iam.RolePolicy(
     "lambda-ssm",
     role=execucao_lambda.id,
     policy=json.dumps(
@@ -157,24 +182,26 @@ funcao = aws.lambda_.Function(
     environment=aws.lambda_.FunctionEnvironmentArgs(variables=ambiente),
 )
 
+url = aws.lambda_.FunctionUrl(
+    "api-url",
+    function_name=funcao.name,
+    authorization_type="NONE",
+)
+
 aws.lambda_.Permission(
     "function-url-invoke-url",
     action="lambda:InvokeFunctionUrl",
     function=funcao.name,
     principal="*",
     function_url_auth_type="NONE",
+    opts=pulumi.ResourceOptions(depends_on=[url]),
 )
 aws.lambda_.Permission(
     "function-url-invoke",
     action="lambda:InvokeFunction",
     function=funcao.name,
     principal="*",
-)
-
-url = aws.lambda_.FunctionUrl(
-    "api-url",
-    function_name=funcao.name,
-    authorization_type="NONE",
+    opts=pulumi.ResourceOptions(depends_on=[url]),
 )
 
 pulumi.export("function_url", url.function_url)
