@@ -1,0 +1,10 @@
+name: extrator-faturas
+runtime:
+  name: python
+  options:
+    virtualenv: .venv
+description: Infra do extrator de faturas na AWS pessoal
+config:
+  pulumi:tags:
+    value:
+      pulumi:template: aws-python
