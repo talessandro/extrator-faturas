@@ -104,6 +104,6 @@ Projeto pessoal para aprender Python/FastAPI na prática, com prova real de uso:
 
 | ID | Pergunta | Impacto se ficar aberta |
 |---|---|---|
-| PA-01 | Credenciais e conta AWS pessoal ainda não existem; criar antes da fase 3 | Trava a fase 3; o passo a passo da conta é entregue antes dela |
+| PA-01 | Fechado em 2026-12-28: conta AWS pessoal criada em `us-east-2`, MFA no root, Budgets de US$ 10/mês | Usuário admin com console fica pendente |
 | PA-02 | Fechado em 2026-12-21: preços conferidos nas docs (DT-13) | — |
 | PA-03 | Detalhe da regra de concordância para `descricao_itens` (texto livre, só presença) | Não trava: v1 valida só presença |
