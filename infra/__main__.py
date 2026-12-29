@@ -12,7 +12,9 @@ llm_provider = config.get("llmProvider") or os.environ.get("LLM_PROVIDER") or "d
 llm_primary_model = config.get("llmPrimaryModel") or os.environ.get("LLM_PRIMARY_MODEL")
 llm_fallback_model = config.get("llmFallbackModel") or os.environ.get("LLM_FALLBACK_MODEL")
 
-regiao = os.environ.get("AWS_REGION") or "us-east-2"
+regiao = config.get("awsRegion") or os.environ.get("AWS_REGION")
+if not regiao:
+    raise pulumi.RunError("defina AWS_REGION ou a config awsRegion da stack")
 conta = aws.get_caller_identity().account_id
 parametros = {
     "claude": "/extrator-faturas/anthropic-api-key",

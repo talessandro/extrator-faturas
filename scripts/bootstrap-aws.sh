@@ -81,7 +81,7 @@ POLITICA_PREVIEW=$(cat <<JSON
   "Statement": [
     {"Effect": "Allow", "Action": ["s3:GetObject", "s3:PutObject", "s3:DeleteObject", "s3:AbortMultipartUpload"], "Resource": "arn:aws:s3:::${BUCKET_ESTADO}/*"},
     {"Effect": "Allow", "Action": ["s3:ListBucket", "s3:GetBucketLocation", "s3:GetBucketVersioning"], "Resource": "arn:aws:s3:::${BUCKET_ESTADO}"},
-    {"Effect": "Allow", "Action": ["s3:GetObject", "s3:ListBucket", "s3:GetBucketLocation", "s3:GetBucketVersioning", "s3:GetBucketLifecycleConfiguration", "s3:GetBucketPublicAccessBlock", "s3:GetEncryptionConfiguration"], "Resource": ["arn:aws:s3:::${BUCKET_FATURAS}", "arn:aws:s3:::${BUCKET_FATURAS}/*"]},
+    {"Effect": "Allow", "Action": ["s3:ListBucket", "s3:GetBucket*"], "Resource": "arn:aws:s3:::${BUCKET_FATURAS}"},
     {"Effect": "Allow", "Action": ["dynamodb:DescribeTable", "dynamodb:DescribeTimeToLive", "dynamodb:DescribeContinuousBackups", "dynamodb:ListTagsOfResource"], "Resource": "arn:aws:dynamodb:${REGIAO}:${CONTA}:table/${TABELA}"},
     {"Effect": "Allow", "Action": ["lambda:GetFunction", "lambda:GetFunctionConfiguration", "lambda:GetPolicy", "lambda:GetFunctionUrlConfig", "lambda:ListTags"], "Resource": "arn:aws:lambda:${REGIAO}:${CONTA}:function:extrator-faturas-*"},
     {"Effect": "Allow", "Action": ["ecr:DescribeRepositories", "ecr:DescribeImages", "ecr:GetLifecyclePolicy", "ecr:GetRepositoryPolicy"], "Resource": "arn:aws:ecr:${REGIAO}:${CONTA}:repository/${REPO_ECR}"},
