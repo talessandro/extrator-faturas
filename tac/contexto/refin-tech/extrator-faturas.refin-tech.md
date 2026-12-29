@@ -117,7 +117,8 @@ Estrutura em camadas, escrita do zero (nenhum trecho de código da Lemon):
 - [x] Nomes exatos dos modelos por provedor e preços por token — conferidos em 2026-12-21 (DT-13).
 - [ ] Pacote de OCR (RapidOCR/onnxruntime) estável dentro de imagem de contêiner Lambda — validar na fase 3.
 - [ ] Limite de payload da Function URL para PDF de fatura (6 MB) — validar na fase 3.
-- [ ] Retenção de PDFs e resultados na AWS — decidir na fase 3.
+- [ ] Retenção de PDFs e resultados na AWS — decidir na fase 3 (hoje: versões não atuais do S3 expiram em 30 dias; versão atual sem expiração).
+- [ ] API usar S3 de faturas e DynamoDB de resultados (fase 3 provisiona, mas a API ainda usa repositório em memória) — débito da fase 3.
 
 ## 10. Plano da fase 3 — infra e deploy
 
@@ -134,13 +135,13 @@ Aprovado pelo Thiago em 2026-12-28 antes de codar (RN-19).
 | Chaves | SSM Parameter Store SecureString (`/extrator-faturas/anthropic-api-key` e `/extrator-faturas/deepseek-api-key`), criadas no bootstrap via CloudShell, nunca no repo; Lambda lê via `SSM_PARAM_*` no ambiente (fallback de `obter_chave`) |
 | Custo | AWS Budgets de US$ 10/mês com alertas em 80% e 100% criado no console na fase 2b (RN-17); não duplicado em código |
 | CI/CD | GitHub Actions com OIDC: PR → `pulumi preview`; merge na `main` → `pulumi up` |
-| Bootstrap | Script único manual (bucket de estado, provedor OIDC do GitHub, role de deploy) rodado pelo **AWS CloudShell** (credenciais temporárias do console, sem access key na máquina) |
+| Bootstrap | Script único manual rodado pelo **AWS CloudShell** (credenciais temporárias): bucket de estado, provedor OIDC, repositório ECR, parâmetros SSM e duas roles (preview por PR e deploy só na main) |
 
 ### Custo estimado (us-east-2, dezenas de extrações/mês)
 
 | Serviço | Estimativa mensal |
 |---|---|
-| Lambda (500 invocações, 512 MB, ~2 s) | US$ 0,00 (free tier) |
+| Lambda (500 invocações, 1024 MB, ~2 s) | US$ 0,00 (free tier) |
 | Function URL | US$ 0,00 |
 | ECR (imagem ~600 MB) | ~US$ 0,06 |
 | S3 (estado + PDFs, <1 GB) | ~US$ 0,02 |

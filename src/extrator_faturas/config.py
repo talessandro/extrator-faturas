@@ -50,6 +50,7 @@ def obter_settings() -> Settings:
 
 def limpar_cache_settings() -> None:
     obter_settings.cache_clear()
+    _ler_ssm.cache_clear()
 
 
 CHAVES_ENV: dict[ProvedorNome, str] = {
@@ -63,8 +64,21 @@ PARAM_SSM_ENV: dict[ProvedorNome, str] = {
 }
 
 
+@lru_cache
+def _ler_ssm(parametro: str) -> str:
+    import boto3
+    from botocore.exceptions import ClientError
+
+    cliente = boto3.client("ssm", region_name=os.environ.get("AWS_REGION"))
+    try:
+        valor = cliente.get_parameter(Name=parametro, WithDecryption=True)["Parameter"]["Value"]
+    except ClientError as exc:
+        raise ConfiguracaoInvalida(f"não foi possível ler o parâmetro SSM {parametro}") from exc
+    return str(valor or "")
+
+
 def obter_chave(provedor: ProvedorNome) -> str:
-    """Lê a chave do provedor só do ambiente; nunca de arquivo (RN-11)."""
+    """Lê a chave do provedor do ambiente ou do SSM; nunca de arquivo (RN-11)."""
     nome = CHAVES_ENV.get(provedor)
     if nome is None:
         raise ConfiguracaoInvalida("provedor desconhecido")
@@ -73,12 +87,9 @@ def obter_chave(provedor: ProvedorNome) -> str:
         return chave
     parametro = os.environ.get(PARAM_SSM_ENV[provedor])
     if parametro:
-        import boto3
-
-        cliente = boto3.client("ssm", region_name=os.environ.get("AWS_REGION"))
-        valor = cliente.get_parameter(Name=parametro, WithDecryption=True)["Parameter"]["Value"]
+        valor = _ler_ssm(parametro)
         if valor:
-            return str(valor)
+            return valor
     raise ConfiguracaoInvalida(f"{nome} ausente")
 
 

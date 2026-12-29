@@ -1,15 +1,12 @@
-FROM python:3.13-slim
+FROM public.ecr.aws/lambda/python:3.13
 
-ENV PYTHONDONTWRITEBYTECODE=1 \
-    PYTHONUNBUFFERED=1
+# Bibliotecas de sistema exigidas por cv2/onnxruntime (RapidOCR) no Amazon Linux 2023.
+RUN microdnf install -y mesa-libGL glib2 libgomp && microdnf clean all
 
 WORKDIR /var/task
 
 COPY pyproject.toml uv.lock README.md ./
 COPY src ./src
-RUN pip install --no-cache-dir uv && uv sync --frozen --no-dev && rm -rf /root/.cache
+RUN pip install --no-cache-dir uv && uv export --frozen --no-dev --no-hashes --no-emit-project -o requirements.txt && uv pip install --system --no-cache-dir -r requirements.txt && uv pip install --system --no-cache-dir --no-deps . && rm -rf /root/.cache requirements.txt
 
-ENV PATH="/var/task/.venv/bin:$PATH" \
-    PYTHONPATH="/var/task/src"
-
-CMD ["uvicorn", "extrator_faturas.api.app:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["extrator_faturas.api.lambda_handler.handler"]
